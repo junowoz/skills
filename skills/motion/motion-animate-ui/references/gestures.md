@@ -55,3 +55,13 @@ Swipe to delete also has Delete in a menu. Reorder also has Move up and Move dow
 - [ ] Scroll inside a sheet works, and at its top the drag takes over.
 - [ ] The system's own edge swipe still goes back.
 - [ ] Reduced motion: follows the finger, then settles with no bounce.
+
+## Details that decide the feel
+
+- **A pause cancels the throw.** If the finger rested for about 40 ms before lifting, the speed is zero.
+- **A drag eats the click.** After more than about 6 px, ignore the click that follows, or the card opens when it is dropped.
+- **What fades follows distance**, not time: halfway out is half visible.
+- **Swipe on a row**: a short swipe shows the actions, a swipe past about half of the row does the main one. Give a haptic tick at that line, and take it back if the finger returns.
+- **Pull to refresh**: it arms at a distance and says so; released earlier, nothing happens. While loading it holds a small height, not the full pull.
+- **Leave the first 20 px at the left on iOS** to the system's back swipe.
+- **Read sizes once, at the start.** Reading layout on each move makes the finger wait.

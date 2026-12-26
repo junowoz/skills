@@ -51,3 +51,21 @@ First make it shorter. Then:
 
 - Bad: Save shows a full-screen loader for 180 ms.
 - Good: the button says "Saved" at once; if the save fails, the row says "Not saved" with Retry.
+
+## What to show for how long a wait
+
+| It takes | Show |
+|---|---|
+| Under 0.1 s | The result, nothing else |
+| 0.1 to 1 s | The press answers. After 150 to 300 ms the control shows it is busy |
+| 1 to 10 s | A skeleton or spinner, and the old content stays if there is some |
+| Over 10 s | What is happening, roughly how long, Cancel, and a way to leave and be told when it is done |
+
+- **Keep the old page** until the new one is ready. If that takes over 300 ms, dim it. A blank page throws away what the person was reading.
+- **Never put a skeleton over data you already have.** Show the data and refresh it quietly.
+- **A skeleton has the real layout and the real number of rows.** Otherwise it moves everything when it leaves.
+- **Progress never goes backwards** and has one bar for all phases. It says 100% only when the thing is usable. If you cannot measure it, name the step and draw no bar.
+- **Several quick changes to one item**: the last one wins. An older answer that arrives late is ignored.
+- **The main image of the page is never lazy.** Lazy loading is for what is below the first screen. Loading ahead stops when the person asked to save data.
+
+Try each wait at 50 ms, 400 ms and 3 s, and once with the request failing.

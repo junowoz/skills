@@ -34,7 +34,7 @@ Names follow `area-verb-object`.
 
 | Skill | What it does |
 |---|---|
-| `motion-animate-ui` | Decides, builds, fixes and reviews interface motion, with 13 references for building |
+| `motion-animate-ui` | Decides, builds, fixes and reviews interface motion, with recipes for common interactions |
 
 ### Writing
 
@@ -55,6 +55,7 @@ Names follow `area-verb-object`.
 |---|---|
 | `code-ship-change` | Takes a change from request to a reviewed pull request |
 | `code-prepare-launch` | Checks a product before launch |
+| `code-improve-codebase` | Finds what is worth improving in a project, writes plans, untangles the structure |
 | `code-speed-up-ci` | Makes CI faster and keeps what it protects |
 
 ### Mobile and App Store
@@ -70,6 +71,7 @@ Names follow `area-verb-object`.
 |---|---|
 | `agents-write-instructions` | Writes and trims `CLAUDE.md`, `AGENTS.md`, prompts and skills |
 | `agents-learn-corrections` | Turns your corrections into rules, in the right place |
+| `agents-work-alone` | Finishes a task while you are away, with limits, proof and a short report |
 | `agents-close-session` | Ends a session with nothing lost |
 
 ### Video

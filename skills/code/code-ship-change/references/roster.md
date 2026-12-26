@@ -36,6 +36,10 @@ Return:             findings with steps and proof, notChecked, worked, finished 
 
 State facts and rules. Leave out your opinion of the code: it steers the reviewer.
 
+## Three opinions on a design
+
+For a new screen, one reviewer gives one taste. Three with different questions cover more and repeat less: **craft** (layout, type, color), **use** (states, motion, keyboard, phone) and **meaning** (is it clear, what comes first, real data). Each one looks at the running screen or its pictures, not at a description. Tell the person where they disagree. A second round covers only what was repaired, and new wishes become follow-ups.
+
 ## Models
 
 Names are for Claude. With another vendor use its mid-size model for Sonnet, its largest for Opus and its smallest for Haiku.

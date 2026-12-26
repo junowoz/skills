@@ -26,3 +26,12 @@ Do not ask "Do you like it?" Ask "What do you think happens if you tap here?"
 ## Choose
 
 Pick one version. Take at most one part from another, or you get a mix with no idea. Write what you decided and why, delete the others, and keep a picture of them. Then build it properly: a prototype skipped errors, access and tests for a reason.
+
+## Make the versions truly different
+
+Three is a good number and five the limit. Before you build, name what differs: where the action lives, how much shows at once, what comes first. Three colors of one layout are one version.
+
+- Bad: A blue, B green, C with larger corners.
+- Good: A edits in the row, B opens a panel beside the list, C is a page with a next button.
+
+Show one at a time, full size, with a switch that changes at once. Put the versions on a route of their own that production does not ship. Write the honest cost of each, for example "B needs 1,100 px, so on a phone it becomes C". The person chooses. Then the chosen one moves into the product and the route is deleted.

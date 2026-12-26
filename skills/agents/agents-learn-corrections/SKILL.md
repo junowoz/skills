@@ -69,3 +69,7 @@ Add the request as a test case, so a later edit cannot undo it.
 ## 7. Show it before saving
 
 Give the person the list: the correction, the rule, the place. They can strike lines. Save, commit on a branch, and say in one line what will be different next time. See `examples/session.md`.
+
+## Looking further back
+
+For "what should I automate?" or "which skill is missing?", use `references/find-patterns.md`. It counts what came back over weeks, not what happened today.

@@ -43,3 +43,31 @@ Single-letter shortcuts can be turned off or changed, or work only with focus in
 ## Skip and order
 
 The first Tab stop is "Skip to content" when a menu repeats on each page. Order in the DOM is the order on screen; `order` and `row-reverse` change only the picture. One `main`, and headings that read as a table of contents.
+
+## Where focus goes
+
+Focus must never fall to the page body. From there a screen reader starts again at the top.
+
+| What happened | Focus goes to |
+|---|---|
+| A dialog or menu closes | The control that opened it, as closing starts, not when the motion ends |
+| That control was drawn again | The new copy, found by its id |
+| That control is gone | The next item, then the previous one, then the heading of the region |
+| A row is deleted | The next row, or the previous if it was the last, or the empty state. Move it **before** you remove the row |
+| A new page in the same app | Its `h1` with `tabindex="-1"`, and the title of the document changes |
+| Back | The link that was used, with the old scroll position |
+| Form sent with errors | The first field with an error |
+| Content loads into the page | Nowhere. Announce it |
+
+While you develop, log a warning when `document.activeElement` becomes `body` after an action. It finds most of these faults for you.
+
+- Bad: a trap written by hand that listens to Tab. It fails with a screen reader's own cursor.
+- Good: `showModal()`, or `inert` on everything behind.
+
+## Shortcuts in an app
+
+- They do nothing while someone types in a field or composes a character (`event.isComposing`).
+- `Cmd` on Apple, `Ctrl` elsewhere, and the label shows the right one. Leave the browser's own alone (`Cmd+L`, `Cmd+T`, `Cmd+W`).
+- Holding a key repeats a movement, never an action: ignore `event.repeat` for delete or send.
+- A destructive shortcut offers undo.
+- `?` opens a list, and menus show the key beside the action, so people learn it where they already are. Also set `aria-keyshortcuts`.

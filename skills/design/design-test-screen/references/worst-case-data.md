@@ -61,3 +61,25 @@ Double-tap submit. Go back in the middle. Reload in the middle. Paste text with 
 ## Order of fixing
 
 Lost or wrong data first, then an action nobody can reach, then text nobody can read, then looks. A screen that is ugly but usable waits.
+
+## Map the fields before you break them
+
+For each value on the screen, write where it comes from, its type, its limit and whether it can be missing. Look at the schema and the form, not at the demo data.
+
+| Field | Source | Limit | Missing? | When too long |
+|---|---|---|---|---|
+| Client name | `clients.name` | none found | no | wraps to two lines, then cut |
+| Invoice number | `invoices.number` | 24 | no | cut in the middle |
+| Amount | `invoices.total` | 12 digits | yes, for a draft | never cut |
+
+"None found" is a finding too: either the field gets a limit or the screen must take anything.
+
+- Change the data, never the component, and spread the hard values over different rows. All in one row hides which one broke it.
+- Initials come from whole characters (`Intl.Segmenter`), or an emoji or an accent is split in half.
+- Add a switch that exists only in development: Demo, Worst, Empty, One, 1,000. Keep it, because the next change needs it too.
+
+**Report before you fix.** Sort by **broken** (cannot do the task, or a false value), **ugly** (works, looks wrong) and **fragile** (holds now, by luck). List also what held, so that nobody tests it again.
+
+## Look at one component in every state
+
+Put it on a development page with a switch in the address (`?state=error`). Feed it where its data enters, not by forcing its insides, so that you see what users would see. Hold the loading state, because it is too short to judge otherwise. Delete the page, or leave it out of the production build.

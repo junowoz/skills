@@ -123,6 +123,9 @@ Open one only when the interaction matches. Each says when to use it and when to
 | One-time code, password strength | `references/otp-password.md` |
 | Sound, haptics, reduced motion, access | `references/feedback-policy.md` |
 | SwiftUI and React Native | `references/platform-notes.md` |
+| Rows added, removed, moved; reordering; feeds | `references/lists.md` |
+| Menu, dialog, sheet, card to detail, page change | `references/surfaces.md` |
+| Faults with the Motion library in React | `references/motion-library.md` |
 
 The recipes use placeholders for color, radius and type. Map them to the project's tokens.
 

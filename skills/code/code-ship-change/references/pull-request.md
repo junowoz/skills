@@ -64,3 +64,24 @@ Never switch on automatic merge where a merge publishes.
 2. Open the health address, use the changed flow once without creating real records, and read the errors for 10 minutes, 30 if risky.
 3. Tell the owner in three lines: what is live, what was checked, what is left. If it broke, say so first, with the way back. Going back also publishes, so the owner decides.
 4. Delete the merged branch, its worktree, the review's `workDir` and the servers this session started. Only what this session made.
+
+## Title and first lines
+
+The title often becomes the commit, so it says what is better, in the repository's style. The text opens with the problem as the person described it. A list of changed functions is what the diff is for.
+
+- Bad: `refactor(invoices): move filter state to URL params`
+- Good: `fix(invoices): keep filters when you come back from an invoice`
+
+Before you open it, check that the branch has no pull request yet, read the whole diff against the base, and look for secrets in text and pictures.
+
+## Comments
+
+Write one only when it answers someone or records a decision. Lead with the conclusion, point to the line or the output, and separate what you checked from what you think. Say that an agent wrote it if the account belongs to a person. Resolve a thread only after its answer is posted.
+
+## While it waits
+
+- Use one watcher that wakes you on an event. Do not write a loop with `sleep`, and do not post "still waiting".
+- Act only on checks and comments newer than your last push.
+- A bot's finding is a claim. Reproduce it, then repair it or answer with the reason.
+- **Do not let the review grow the change.** Real faults in the intended case are repaired here. Extra guards and extra tests become a follow-up. Prefer the repair that removes code.
+- Run a failed check again only when the log shows a fault of the machine, such as a lost connection. A test that fails now and then is a fault of the project: report it.

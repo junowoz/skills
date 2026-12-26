@@ -81,13 +81,14 @@ If your tool shows usage, start with that number. Pass the answer as `model`. No
 
 ## Taking over someone's pull request
 
-Read the description, the open threads and the failing checks first. Say what you found before you change anything. Keep the author's commits, answer each open thread with the commit that settles it, and update the description when the scope changes, because the next reader starts there.
+Read the description, the open threads and the failing checks first. Say what you found before you change anything. Keep the author's commits, answer each open thread with the commit that settles it, and update the description when the scope changes, because the next reader starts there. For an old branch, or work another agent left, read [references/take-over.md](references/take-over.md).
 
 ## Files
 
 - [references/roster.md](references/roster.md): the five roles, the brief, models and limits.
 - [references/qa-hunter.md](references/qa-hunter.md): the whole-product tester.
 - [references/pull-request.md](references/pull-request.md): template, `Delivery` block, where checks run, merge and after.
+- [references/take-over.md](references/take-over.md): old branches and work left by someone else.
 - [references/lessons.md](references/lessons.md): the measurements behind the rules.
 - [examples/finding.md](examples/finding.md): a finding that counts, and one that does not.
 - `workflows/review-pr.js`: the review as a Claude Code workflow.

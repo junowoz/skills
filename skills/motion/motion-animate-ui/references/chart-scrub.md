@@ -92,3 +92,18 @@ This version maps x straight to path length, which is only right for paths that 
 3. Switch range 10 times fast: no stuck half morph.
 4. Keyboard scrub and reader value text work.
 5. A series with little data shows its real start, not a stretched line.
+
+## When the data or the scale changes
+
+- **One clock.** Line, area, axis, grid and labels start together and take the same time. A line that arrives before its axis shows a false value.
+- **A range change moves through time.** The same day exists in both ranges, so it slides to its new place, and older days come in from the edge.
+- **Never tween two raw path strings.** Points are paired by their position in the text, so a line of 30 points turning into 90 crosses itself. Match points by date, or resample both to the same number.
+- **An axis label is a value, not a slot.** "2,000" glides to its new height. Labels that leave fade.
+- **Hold the scale** while new data still fits well inside it. Otherwise each refresh moves everything and nothing can be compared.
+- **Bars grow from zero once.** Later they go from their present height to the new one. Growing again on each filter hides the change.
+- **Bars start at zero**, always. A line may start elsewhere if the axis says so.
+- **Hiding a series dims its label** and keeps its place and color. The last visible one cannot be hidden.
+- **Pointer**: the whole plot is the target, and the marker goes to the nearest date. The box with values stays at the top and changes side near the edge.
+- **Live data** slides at a steady speed, one interval late. In a hidden tab it stops, and on return it jumps to the present.
+- **Loading keeps the old chart.** An empty result says so inside the plot.
+- **A gap in the data is a gap in the line.**

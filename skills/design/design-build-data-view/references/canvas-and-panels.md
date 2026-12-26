@@ -37,3 +37,30 @@ Guides appear within about 6 px of screen, not of the drawing, so that they work
 - Minimum and maximum from the content. Below the minimum it closes, and it reopens at the last size.
 - Double click returns to the default. The size is remembered before the first paint, so that nothing jumps.
 - It is a `role="separator"` with focus, a value and arrows.
+
+## Snapping, in detail
+
+- **Always compute from the pointer**: start place + distance of the pointer / zoom, then snap. If you add each small movement to the snapped place, the object sticks and then lands away from the pointer.
+- **Let go a little later than you catch**: catch at 6 screen pixels, let go at 8. With one number, the guide flickers at the limit.
+- **Snap only to what is visible** and in the same group. A pull from something off screen looks like a fault.
+- **Equal gaps count too.** When an object lands between two others with the same distance, show both distances.
+- **Whole pixels** after snapping, and the same number in the inspector.
+- **A held key switches snapping off**, and the arrow keys move 1 px (10 with Shift) without snapping.
+- **Escape puts it back.** The move is one step in undo, saved on release.
+- Below 3 px of movement it is a click.
+
+## Panels, in detail
+
+| Moment | What happens |
+|---|---|
+| Near the divider | The line is 1 px, the target 12 px, and 24 px on touch |
+| Dragging | It follows the pointer exactly. No CSS transition on the width, or it trails behind |
+| At the smallest size | A panel that can close resists a little, then closes to a rail or to nothing; one that cannot, stops |
+| Closing | The content keeps its width and is covered, so text does not wrap again on each frame |
+| Double-click | Back to the default |
+| Reload | Same sizes, with no flash. Read them before the first paint, from a cookie if the server renders |
+| Window too small | The least important panel closes, and returns when there is room |
+
+Side panels are in pixels, content in shares, and one pane takes the rest. While dragging, an `iframe` must not take the pointer (`pointer-events: none`).
+
+The divider is a `role="separator"` with `tabindex="0"`, a name, `aria-controls` and `aria-valuenow`. Arrows resize, Home and End go to the limits, Enter closes and opens. If the closed panel had the focus, it goes to the divider.

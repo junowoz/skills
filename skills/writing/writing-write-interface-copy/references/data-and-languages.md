@@ -52,3 +52,34 @@ The key says where and what (`invoice.delete.confirm.title`). Add a note when a 
 ## Room
 
 Short English labels can double in length. Let the button grow and the text wrap. Never put text in an image.
+
+## One place decides the format
+
+Make one module with the formatters, and pass it the language and the time zone of the person. Do not format inside components.
+
+*Why:* the server is in UTC with English and the browser is not. The page shows one date, then another a moment later.
+
+| Value | Rule |
+|---|---|
+| Money | Stored in the smallest unit with its currency. Not every currency has two decimals |
+| Short number | At most three digits that matter: 1.2K, 12.4K, 124K |
+| Percent | The function takes 0.12, not 12. Tiny is "<0.1%". 99.7% of a job is not shown as 100%. No "-0%" |
+| File size | Base 1000, as most systems show it, and one decimal at most |
+| Duration | The two largest units: "2 h 5 min", not "2 h 5 min 12 s" |
+| Range | `formatRange`, which removes what repeats: "12–14 Mar 2026" |
+| Many names | Two and the rest: "Ana, Rui and 3 others". If the rest is one, write the name |
+| Long file name, id | Cut in the middle, because the end tells them apart |
+| Exact value | In the detail and in the export. A tile rounds, a file never does |
+
+Put the machine value in the page as well (`<time datetime>`, `<data value>`). Sort by the raw value, never by the text shown. Names sort with `Intl.Collator`, with `numeric: true` for "Item 2" before "Item 10".
+
+## A day is not a moment
+
+A birthday, a due date and a holiday are days: store `2026-03-14`. A payment and a message are moments: store UTC.
+
+- Bad: `new Date("2026-03-14")`. It is midnight in UTC, so in São Paulo it shows the 13th.
+- Bad: `new Date().toISOString().slice(0, 10)` for today. In the evening it is already tomorrow.
+
+One month after 31 January is the last day of February. "Tomorrow, same time" is not always 24 hours later, because clocks change. Let a date library or `Temporal` do both.
+
+Text such as "2 min ago" has to renew itself, and may stop while the tab is hidden. For something shared between places, show the zone, and "+1 day" when it falls on another date.
