@@ -1,0 +1,74 @@
+{
+  "_note": "List only files that define tokens in tokenFiles. A main stylesheet that also holds components must not be listed: it would hide every colour, radius and shadow literal in it. Build your own from the project's tokens, see references/checker.md.",
+  "spacing": [
+    0,
+    4,
+    8,
+    12,
+    16,
+    24,
+    32,
+    40,
+    48,
+    64,
+    80,
+    96,
+    128
+  ],
+  "fontSizes": [
+    12,
+    14,
+    16,
+    24,
+    32,
+    40,
+    48
+  ],
+  "fontWeights": [
+    400,
+    600
+  ],
+  "radiusLiteralsAllowed": [
+    0,
+    999,
+    9999
+  ],
+  "maxFixedWidth": 320,
+  "tokenFiles": [
+    "**/tokens.*",
+    "**/theme.*",
+    "**/variables.*"
+  ],
+  "tokenSelectors": [
+    ":root",
+    "html",
+    "[data-theme",
+    ".dark",
+    ".light",
+    "@theme",
+    ":host"
+  ],
+  "rawControls": {
+    "tags": [
+      "button",
+      "select",
+      "textarea"
+    ],
+    "allow": [
+      "**/ui/**"
+    ]
+  },
+  "ignore": [
+    "**/node_modules/**",
+    "**/dist/**",
+    "**/*.test.*",
+    "**/*.stories.*"
+  ],
+  "rules": {
+    "raw-control": "error",
+    "manual-format": "warn",
+    "shadow-literal": "warn",
+    "vague-copy": "warn"
+  },
+  "failOn": "error"
+}

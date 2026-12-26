@@ -1,0 +1,29 @@
+# A neutral starting brand. Copy this folder, rename it, and replace every value with the project's own.
+name = "Example"
+
+[colors]
+bg = "#14161A"          # background of every frame
+bg_deep = "#0A0B0D"     # edge of the vignette
+panel = "#1E2127"       # cards and chart wells
+grid = "#8A93A3"        # used only at low opacity
+text = "#F2F3F5"        # main text
+muted = "#A3AAB8"       # secondary text, axis labels
+faint = "#4C525E"       # axes, rules, inactive
+primary = "#8FB4E8"     # the main data series
+accent = "#E8C170"      # the one thing to look at
+
+[fonts]
+display = "Inter"       # falls back to a system font when it is not installed
+mono = "monospace"
+files = []              # static TTF files with their licence: ["fonts/Inter-Medium.ttf"]
+
+# [logo]
+# symbol = "logo/symbol.svg"
+# lockup = "logo/lockup.svg"
+# default_color = "text"
+# colors = { "#0052FF" = "primary" }   # fill in the SVG = brand color in the video
+
+[captions]
+spoken = "text"
+active = "accent"
+upcoming_opacity = 0.38

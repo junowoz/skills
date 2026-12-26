@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: unequal-side-blocks
+expected_outcome: |
+  The side summary and the main panel end on the same bottom (or the summary moves to a full-width band); no label/value pair wraps onto several lines at 1024 px; nothing scrolls at 390 px.
+context:
+  scaffold_script: place-files.sh

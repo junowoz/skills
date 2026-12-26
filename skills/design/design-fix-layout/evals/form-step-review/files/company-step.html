@@ -1,0 +1,30 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Company</title>
+<style>
+body{margin:0;font-family:system-ui,sans-serif;background:#fff;color:#222}
+.wrap{max-width:1080px;margin:0 auto;padding:24px}
+.layout{display:grid;grid-template-columns:1fr 320px;gap:24px;align-items:start}
+.panel{border:1px solid #e5e5e5;border-radius:12px;padding:24px}
+label{display:block;font-size:14px;margin:0 0 8px}
+input{display:block;width:100%;box-sizing:border-box;height:40px;border:1px solid #ccc;border-radius:8px;padding:0 12px;margin-bottom:24px}
+.actions{display:flex;justify-content:space-between}
+button{height:40px;padding:0 16px;border-radius:8px;border:1px solid #ccc;background:#fff}
+button.primary{background:#007a6e;color:#fff;border:0}
+.back{display:block;margin-top:16px;font-size:13px}
+@media (max-width:720px){.layout{grid-template-columns:1fr}}
+</style></head><body>
+<div class="wrap">
+  <h1>Subscribe</h1>
+  <p>Step 2 of 3: Company</p>
+  <div class="layout">
+    <form class="panel" id="company">
+      <label for="name">Legal name</label><input id="name" required>
+      <label for="tax">Tax ID</label><input id="tax" required>
+      <label for="country">Country</label><input id="country" value="United States">
+      <label for="phone">Phone</label><input id="phone">
+      <div class="actions"><button type="button">Back</button><button class="primary" type="submit">Continue</button></div>
+    </form>
+    <aside class="panel"><h2>Summary</h2><p>Complete plan</p><p>2 sites × $500 per site/month</p><p>Total per month: $1,000</p><p>You will review all of this again in the Payment step.</p></aside>
+  </div>
+  <a class="back" href="#">← Back to plan</a>
+</div>
+</body></html>

@@ -1,0 +1,143 @@
+---
+name: motion-animate-ui
+description: "Decide, build, fix and review motion in an app or website: whether something should move, how long, on what curve, in what order, how it survives interruption, gestures, smoothness and reduced motion, with build recipes for trays, morphing buttons, amount inputs, drag to trash, chart scrub and more. Use it when someone says 'animate this', 'add motion', 'review the animations', 'it feels slow', 'it jumps', 'janky', 'drawer', 'swipe to dismiss', 'stagger', 'text morph', 'spinner', 'haptics', 'faz uma animação', 'anima isso', 'está travando', 'transição', 'gaveta', 'arrastar' or 'haz una animación'. For animated videos use video-animate-explainer."
+license: MIT
+metadata:
+  author: junowoz
+---
+
+# Animate the interface
+
+Motion is there to answer a question the person has: Did it hear me? Where did that go? What changed? When there is no question, there is no animation. That is a good result, not a missing one.
+
+For work in the junowoz identity, durations, curves and springs come from the `junowoz/design` repository. In another project its own tokens win. The numbers here are for projects that have none. They are our starting values, so tune them by eye.
+
+## Pick the job
+
+| Job | Do | Read |
+|---|---|---|
+| Animate something new | The six decisions below, then build | the recipe, if one fits |
+| "It feels slow" | Find the wait, then shorten or hide it | `references/timing.md` |
+| "It jumps", "clicks are ignored" | Interrupt it halfway and fix the cause | `references/interruption.md` |
+| Several things move | Give each one a role | `references/groups.md` |
+| Drag, swipe, sheet, hold | Finger first, physics after | `references/gestures.md` |
+| "It stutters" | Find what each frame costs | `references/smoothness.md` |
+| Review a change or a whole app | Findings with file and line | `references/review.md` |
+
+## The six decisions, in order
+
+An early "no" saves all the work after it.
+
+### 1. Should it move?
+
+Count how often one person sees it.
+
+| Seen | Motion |
+|---|---|
+| All day: typing, shortcuts, command menu, table rows | None. The hundredth time it is only a delay |
+| Many times a day: menus, tabs, hover | A short fade or nothing |
+| Sometimes: dialog, sheet, toast | Normal |
+| Rarely: first run, a real success | Room for one playful moment |
+
+An action started from the keyboard does not animate. The hand is already on the next key.
+
+### 2. What does it say?
+
+Finish the sentence "It moves so that the person knows ___." Good endings: the tap was heard; this came from that button; this item moved there; the state is now on. "It looks nice" is a good ending only in the last row of the table. Never move numbers or text while someone reads them.
+
+### 3. What changes?
+
+`transform` and `opacity`. They change the picture and not the page, so nothing around them has to be measured again. `clip-path` is fine for a reveal. Animate height only for a panel that opens in place, from one measured number.
+
+- Things arrive from nearly there: `scale(0.96)` and a fade, or 8 px of travel. From `scale(0)` they seem to come from nowhere.
+- A menu or popover grows from its button (`transform-origin`). A dialog grows from its center, because no button owns it.
+- What entered from the right leaves to the right.
+
+### 4. How long, on what curve?
+
+One scale for the whole product. A UI animation ends within **300 ms**.
+
+| What | Time |
+|---|---|
+| Press, hover | 100 to 150 ms |
+| Tooltip, menu, toggle, small swap | 150 to 200 ms |
+| Dialog, sheet, step change | 200 to 300 ms |
+| Leaving | about two thirds of arriving |
+
+```css
+:root {
+  --ease-enter: cubic-bezier(0.16, 1, 0.3, 1);   /* arrives fast, settles */
+  --ease-move:  cubic-bezier(0.65, 0, 0.35, 1);  /* already on screen, goes elsewhere */
+  --ease-exit:  cubic-bezier(0.5, 0, 0.75, 0);   /* only for something leaving that nobody waits for */
+  --time-fast: 120ms;  --time-base: 180ms;  --time-slow: 280ms;
+}
+```
+
+Use `--ease-enter` for everything the person started, closing included: its first frame already shows the answer. A slow start on a response reads as lag. `linear` is for spinners, progress and holds, where time itself is the content.
+
+Why these numbers, springs and the exceptions: `references/timing.md`.
+
+### 5. What if they change their mind?
+
+People close a menu while it opens. The motion turns around from where it is, and no click is lost. Use CSS transitions or springs, which start from the current value. `@keyframes` start from their first frame, so keep them for loops and one-time entrances.
+
+### 6. What if they asked for less motion?
+
+Ships in the same change. Keep the state change, the color and a 120 ms fade. Drop travel, scale, bounce, blur and shake. A drag still follows the finger, because the person is making that movement.
+
+```css
+@media (prefers-reduced-motion: reduce) {
+  .panel { transition: opacity 120ms linear; transform: none; }
+}
+```
+
+Hover motion goes inside `@media (hover: hover) and (pointer: fine)`, because a tap leaves hover stuck on a phone.
+
+## Good and bad
+
+| Bad | Good | Why |
+|---|---|---|
+| `transition: all 400ms ease-in-out` | `transition: transform 180ms var(--ease-enter), opacity 180ms var(--ease-enter)` | `all` also animates what you add next month |
+| Eight menu rows appear one after another | The menu appears, rows inside it | People wait for the row they already know |
+| A page scales and fades on each tab | Content swaps at once, only the marker moves | The marker says where you are; the rest was delay |
+| `disabled={isAnimating}` | The click reverses the motion | A lost click feels broken |
+| A spinner at once | Nothing for 150 to 300 ms, then a spinner | A flash of spinner makes a fast answer look slow |
+| Confetti on each saved form | Confetti once, when the first project ships | A reward for everything rewards nothing |
+
+## Build recipes
+
+Open one only when the interaction matches. Each says when to use it and when to skip it.
+
+| Interaction | File |
+|---|---|
+| Amount typed with moving separators, over the limit | `references/number-input.md` |
+| Tray that changes height between steps | `references/tray.md` |
+| Button or text that morphs, card to stepper | `references/text-and-card.md` |
+| Color and emoji picker | `references/picker.md` |
+| Drag to trash, with undo | `references/trash.md` |
+| Chart scrub and range change | `references/chart-scrub.md` |
+| Spinner that becomes the result, icon swaps | `references/spinner-handoff.md` |
+| Slide to confirm | `references/slide-to-claim.md` |
+| QR code styles, dot grids | `references/qr-customise.md` |
+| Tabs overview, reorder | `references/tabs-overview.md` |
+| One-time code, password strength | `references/otp-password.md` |
+| Sound, haptics, reduced motion, access | `references/feedback-policy.md` |
+| SwiftUI and React Native | `references/platform-notes.md` |
+
+The recipes use placeholders for color, radius and type. Map them to the project's tokens.
+
+## Before you finish
+
+- [ ] The sentence in decision 2 is written in the pull request.
+- [ ] Played at a quarter of the speed: nothing teleports, what is shared stays still.
+- [ ] Interrupted at the start and near the end. It turned around and no click was lost.
+- [ ] Reduced motion on: the state still changes.
+- [ ] Drag and touch tried on a real phone, or marked as not verified.
+- [ ] Times and curves come from tokens, in one place.
+- [ ] `node scripts/check-motion.mjs <src folder>` has no error.
+
+Report in a few lines: what moves and why, time and curve, what you decided not to animate, and what only a person can judge by feel. See `examples/before-after.md`.
+
+## The checker
+
+`scripts/check-motion.mjs <folder> [--max-ms 300] [--json]` needs only Node. It reports `transition: all`, layout properties in transitions, `ease-in` on responses, entrances from `scale(0)`, long durations, sound or vibration without a guard, and motion with no reduced-motion path. It finds patterns, not feel: a pass does not replace the list above.

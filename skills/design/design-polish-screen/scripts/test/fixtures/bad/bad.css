@@ -1,0 +1,16 @@
+.card {
+  padding: 13px 20px;
+  margin: 0 auto;
+  font-size: 15px;
+  font-weight: 700;
+  border-radius: 6px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+  color: #333333;
+  transition: all 0.2s ease;
+  width: 480px;
+}
+.hero { width: 100vw; animation: spin 1s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.btn { outline: none; }
+.link { outline: 0; }
+.link:focus-visible { box-shadow: var(--ring); }

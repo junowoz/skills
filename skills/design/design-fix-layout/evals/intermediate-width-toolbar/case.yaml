@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: intermediate-width-toolbar
+expected_outcome: |
+  The toolbar fits at 900 and 1100 px without horizontal scroll, its controls share one height per row at every width, and 1280 and 390 still work.
+context:
+  scaffold_script: place-files.sh

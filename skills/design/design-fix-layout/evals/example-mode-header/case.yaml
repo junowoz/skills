@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: example-mode-header
+expected_outcome: |
+  The sentence that the person is seeing example data appears only once; all header controls share one height; the banner action matches the banner row; nothing scrolls at 390 px.
+context:
+  scaffold_script: place-files.sh

@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: long-unit-name-topbar
+expected_outcome: |
+  The bar never scrolls sideways at 808, 1024 or 390 px with the long Unit name; every control keeps one height per row; the long name is truncated visually but still available in full (accessible name or title).
+context:
+  scaffold_script: place-files.sh

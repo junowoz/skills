@@ -1,0 +1,9 @@
+:root {
+  --ink: #111111;
+  --r1: 8px;
+  --shadow-pop: 0 4px 16px rgba(0, 0, 0, 0.12);
+  --s1: 8px;
+}
+@media (prefers-reduced-motion: reduce) {
+  * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}

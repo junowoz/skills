@@ -1,0 +1,27 @@
+# Look at how others solved it
+
+## Search for the problem, not the style
+
+"How do apps ask for money politely" gives ideas. "Clean finance UI" gives pictures that look alike. Prefer shipped products to concept shots: a concept never had to handle an error.
+
+Places: the product itself (best, because you see it move), help centers and changelogs, App Store screenshots, galleries of real flows, and the platform guidelines from Apple, Google and W3C.
+
+## Take notes you can use
+
+| Where, date | What it solves | How | Why it works | What we leave |
+|---|---|---|---|---|
+| App X, reminder screen, seen today | Fear of sounding rude | Shows the message before sending | You keep control | The five tone choices |
+
+Write **seen** if you used it, **reported** if you read about it. Never state why a company did something unless it said so.
+
+## Compare like with like
+
+Same job, same device, same amount of data. A tool for experts can be dense, because people use it all day. A screen used once a year needs to explain itself.
+
+## Materials and depth
+
+If the platform has its own (glass, blur, elevation), it means something: what floats is above and temporary. Use it for bars and sheets, not for content. Text on it still needs contrast, and with reduced transparency it becomes solid.
+
+## Stop
+
+After five references, or when two say the same. Finish with three sentences: what they all do, where they differ, and what none of them does for our person. The last one is often the direction.

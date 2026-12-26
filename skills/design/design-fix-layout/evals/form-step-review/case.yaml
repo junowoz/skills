@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: form-step-review
+expected_outcome: |
+  The summary that repeats what the Payment step shows is removed or reduced so
+  the form block and any side block share their bottom, there is a single Back
+  action in one place, pressing Continue with empty required fields shows
+  what is missing, nothing scrolls sideways at 390 px, and the report uses
+  measurements.
+context:
+  scaffold_script: place-files.sh

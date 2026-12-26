@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: dashboard-empty-gaps
+expected_outcome: |
+  The lone "Today" card no longer leaves a third of the row empty, the two cards
+  side by side end on the same bottom, the sidebar is sized to its content
+  instead of 280 px, nothing scrolls sideways at 390 px, and the report uses
+  measurements.
+context:
+  scaffold_script: place-files.sh
