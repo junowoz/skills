@@ -34,3 +34,22 @@ Status: recalled from Apple's documentation, not re-checked in this pass. Check 
 - VoiceOver and TalkBack: every gesture has an accessibility action. Test with the screen reader on a device.
 - Reduced motion: read the system setting and branch as in `feedback-policy.md`.
 - Performance: run animations on the UI thread (Reanimated worklets, SwiftUI). Test on the oldest device you support, in release mode.
+
+## React Native: keep motion away from the busy side
+
+React and your code run on one runtime, and Reanimated's worklets run on another that keeps drawing while the first is busy. Nearly all stutter comes from crossing between them.
+
+| Avoid | Do | Why |
+|---|---|---|
+| State set in a pan or scroll handler | A shared value read by `useAnimatedStyle` | One React render per frame is too slow |
+| A call back to JavaScript in `onUpdate` | Call once in `onEnd`, or when a limit is crossed | It runs up to 120 times a second |
+| Animated `height`, `margin`, `flex` | `transform`, `opacity` | Each frame would lay out the neighbors too |
+| Animated Android `elevation` or blur strength | Fade a layer that already has it | Both are drawn again each frame |
+| Entrance animation on rows of a virtual list | Animate the list, or only a new item | Rows are recycled and would enter again while scrolling |
+| Screen transitions, tab bars, menus written by hand | The native ones of the navigator | They already have the gesture, the timing and accessibility |
+
+- Tabs do not slide. They are equals, and people switch dozens of times a day.
+- No hover: put the answer in press-in and the action in press-out. A small icon gets `hitSlop`.
+- Text can be twice as large. Measure heights with `onLayout`.
+- "Nothing happens": check the Worklets Babel plugin, `GestureHandlerRootView` at the root, and that the versions came from `npx expo install`.
+- Judge by a release build on the slowest phone you support. The simulator and Expo Go say nothing about smoothness.

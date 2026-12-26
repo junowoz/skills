@@ -136,6 +136,7 @@ End with this, in plain words:
 | The 0 to 3 rubric, blockers and the review prompt | `references/rubric.md` |
 | Checker rules, config, suppression, CI, limits, a tuning run | `references/checker.md` |
 | Tells of a generated, template look, with fixes | `references/generic-look.md` |
+| Every moment of a control, states of a screen, corners, shadows, icons | `references/controls-and-surfaces.md` |
 | Three small screens, bad and good | `examples/before-after.md` |
 | One run from scope to report, as a format to copy | `references/worked-run.md` |
 | Sources, status of every external number | `references/sources.md` |

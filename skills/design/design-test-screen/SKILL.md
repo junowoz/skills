@@ -19,6 +19,7 @@ Files:
 - `references/worst-case-data.md`: a fixture that breaks names, amounts, dates, lists
   and media, and what to do with each break. Use it for condition 4.
 - `examples/before-after.md`: three findings written well, and the same three written badly.
+- `references/phone-web.md`: why a page feels like a website on a phone, with the fix for each cause.
 - `references/what-feels-off.md`: what to look for by eye in each condition, with the
   standard fix. Read it before judging screenshots.
 

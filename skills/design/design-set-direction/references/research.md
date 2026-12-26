@@ -12,9 +12,13 @@ Places: the product itself (best, because you see it move), help centers and cha
 |---|---|---|---|---|
 | App X, reminder screen, seen today | Fear of sounding rude | Shows the message before sending | You keep control | The five tone choices |
 
-Write **seen** if you used it, **reported** if you read about it. Never state why a company did something unless it said so.
+For each, go through the same list: before any input, empty, error, one item, hundreds; every key; what moves; the exact words; and **what they left out**, which is often the hardest decision they made. Do not create accounts, submit forms or pay to look.
+
+Memory tells you where to look, not what is there. Write **seen** if you used it, **reported** if you read about it. Never state why a company did something unless it said so.
 
 ## Compare like with like
+
+All do the same: it is a habit people have, so follow it unless you can say why not. They are split: find the limit that explains it, and side with the one that shares yours. One product for code or open source shows edge cases that pictures hide.
 
 Same job, same device, same amount of data. A tool for experts can be dense, because people use it all day. A screen used once a year needs to explain itself.
 

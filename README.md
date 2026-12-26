@@ -26,6 +26,7 @@ Names follow `area-verb-object`.
 | `design-fix-layout` | Finds and fixes alignment, spacing and overflow, with measurements |
 | `design-set-type-and-color` | Type scale, color roles, dark mode, measured contrast |
 | `design-make-accessible` | Keyboard, focus, screen reader, forms, zoom, against WCAG 2.2 AA |
+| `design-build-data-view` | Tables, long lists, charts, bulk actions, canvases |
 | `design-polish-screen` | Final pass on a finished screen, removing what looks generic |
 | `design-test-screen` | Tries to break a screen with real use: long data, sizes, states |
 

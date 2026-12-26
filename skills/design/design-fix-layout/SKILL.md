@@ -22,6 +22,8 @@ Files:
 - `references/grid-theory.md`: the reasoning and numbers behind the rules (Josef
   Müller-Brockmann's *Grid Systems in Graphic Design* and the rules derived from it),
   with one default for every point where the sources disagree.
+- `references/resize-and-translate.md`: who shrinks, where to break, other languages, and content
+  that jumps while the page loads.
 - `references/case-file.md`: real failures and the measurement that exposed each one;
   skim it before a review so you know what to look for.
 - `examples/before-after.md`: three small defects with bad and good code.
