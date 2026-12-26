@@ -1,0 +1,13 @@
+[project]
+name = "explainer-kit"
+version = "0.1.0"
+description = "Manim engine for narrated, fully animated explainers"
+requires-python = ">=3.12,<3.14"
+dependencies = [
+  "manim==0.20.1",
+  "numpy",
+  "fonttools[woff]",
+]
+
+[tool.uv]
+package = false

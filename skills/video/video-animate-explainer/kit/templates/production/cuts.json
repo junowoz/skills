@@ -1,0 +1,12 @@
+{
+  "audio": "raw/voice.wav",
+  "transcript": "raw/transcript.json",
+  "segments": [
+    [0, 10]
+  ],
+  "pause_ms": 230,
+  "max_gap_ms": 220,
+  "tempo": 1.0,
+  "lufs": -14,
+  "fix": {}
+}

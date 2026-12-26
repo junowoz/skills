@@ -1,0 +1,9 @@
+{
+  "name": "explainer-kit-tex",
+  "private": true,
+  "description": "MathJax TeX to SVG for the Manim engine (no LaTeX install needed)",
+  "type": "module",
+  "dependencies": {
+    "mathjax-full": "3.2.2"
+  }
+}

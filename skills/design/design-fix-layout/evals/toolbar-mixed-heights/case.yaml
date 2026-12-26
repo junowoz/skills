@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: toolbar-mixed-heights
+expected_outcome: |
+  Every control in the top bar ends up with one height and one top at desktop
+  width, the trial text sits inside a container of the bar height next to the
+  subscribe button, the page does not scroll sideways at 390 px, and the report
+  gives measured numbers before and after rather than an eyeballed claim.
+context:
+  scaffold_script: place-files.sh

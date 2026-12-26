@@ -1,0 +1,25 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Example</title>
+<style>
+body{margin:0;font-family:system-ui,sans-serif;color:#222}
+header{display:flex;align-items:center;gap:8px;padding:8px 24px;border-bottom:1px solid #e5e5e5}
+button{font:inherit;font-size:14px;border:0;border-radius:8px;background:#f0f0f0;height:32px;padding:0 12px;white-space:nowrap}
+.seg{display:flex;background:#eee;border-radius:10px;padding:2px;height:32px;box-sizing:border-box}
+.seg button{height:28px;background:transparent}
+.seg button[aria-checked=true]{background:#fff}
+.chip{font-size:12px;background:#e6f0ff;color:#1a4ea0;border-radius:6px;padding:2px 8px}
+.banner{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 24px;background:#eef4ff;color:#1a4ea0;font-size:14px}
+.banner button{height:36px;background:#fff;border:1px solid #c6d4f5}
+.spacer{flex:1}
+</style></head><body>
+<header>
+  <button aria-label="Side menu">≡</button>
+  <button style="border:1px solid #ccc;background:#fafafa">Example site ▾</button>
+  <div class="seg" role="radiogroup" aria-label="Workspace"><button role="radio" aria-checked="false">My workspace</button><button role="radio" aria-checked="true">Example</button></div>
+  <span class="chip">You are viewing example data</span>
+  <span class="spacer"></span>
+  <button style="background:#007a6e;color:#fff;height:36px">Subscribe</button>
+  <button aria-label="Account">BT</button>
+</header>
+<div class="banner"><p style="margin:0">You are viewing example data. The data is made up and read-only.</p><button>Back to my workspace</button></div>
+<main style="padding:24px"><h1>Home</h1></main>
+</body></html>

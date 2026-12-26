@@ -1,0 +1,7 @@
+node_modules/
+.venv/
+.cache/
+__pycache__/
+projects/*/work/
+*.mp4
+*.mov

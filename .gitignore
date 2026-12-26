@@ -1,0 +1,7 @@
+node_modules/
+runs/
+out/
+__pycache__/
+*.pyc
+.private-terms
+.DS_Store

@@ -1,0 +1,26 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lista</title>
+<style>
+body{margin:0;font-family:system-ui,sans-serif;color:#222}
+main{padding:24px}
+.toolbar{display:flex;align-items:center;gap:8px}
+input,select,button{font:inherit;font-size:14px;height:40px;border:1px solid #ccc;border-radius:8px;background:#fff;padding:0 12px;box-sizing:border-box}
+input{width:320px}
+select{width:170px}
+button{white-space:nowrap}
+.primary{background:#007a6e;color:#fff;border:0;height:36px}
+.spacer{flex:1}
+table{width:100%;border-collapse:collapse;margin-top:16px}td,th{border-bottom:1px solid #eee;padding:8px;text-align:left}
+@media (max-width:640px){.toolbar{flex-wrap:wrap} input,select{width:100%}}
+</style></head><body><main>
+<h1>Stock movements</h1>
+<div class="toolbar">
+  <input placeholder="Rice, beans" aria-label="Search">
+  <select aria-label="Type"><option>All types</option></select>
+  <select aria-label="Department"><option>All departments</option></select>
+  <select aria-label="Period"><option>Last 30 days</option></select>
+  <span class="spacer"></span>
+  <button>Export CSV</button>
+  <button class="primary">New stock movement</button>
+</div>
+<table><tr><th>Item</th><th>Type</th><th>Quantity</th></tr><tr><td>Rice</td><td>Inbound</td><td>50 kg</td></tr></table>
+</main></body></html>

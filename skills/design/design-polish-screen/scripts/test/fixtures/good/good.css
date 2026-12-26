@@ -1,0 +1,16 @@
+.card {
+  padding: var(--s1) 16px;
+  margin: 0 auto;
+  font-size: 14px;
+  font-weight: 600;
+  border-radius: var(--r1);
+  box-shadow: var(--shadow-pop);
+  color: var(--ink);
+  transition: opacity 0.15s ease, transform 0.15s ease;
+  width: 480px;
+  max-width: 100%;
+}
+@media (min-width: 768px) { .wide { width: 640px; } }
+.pill { border-radius: 999px; }
+.btn2 { outline: none; }
+.btn2:focus-visible { box-shadow: var(--ring); }

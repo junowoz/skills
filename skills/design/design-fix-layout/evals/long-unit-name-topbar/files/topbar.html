@@ -1,0 +1,30 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Barra</title>
+<style>
+body{margin:0;font-family:system-ui,sans-serif;color:#222;background:#fff}
+.shell{display:flex}
+aside{width:208px;flex:none;border-right:1px solid #e5e5e5;min-height:100vh}
+.col{flex:1;min-width:0}
+header{display:flex;align-items:center;gap:8px;padding:8px 24px;border-bottom:1px solid #e5e5e5}
+button{font:inherit;font-size:14px;border:0;border-radius:8px;background:#f0f0f0;height:32px;padding:0 12px;white-space:nowrap}
+.unit{border:1px solid #ccc;background:#fafafa;white-space:nowrap}
+.seg{display:flex;background:#eee;border-radius:10px;padding:2px;height:32px;box-sizing:border-box}
+.seg button{height:28px;background:transparent}
+.seg button[aria-checked=true]{background:#fff}
+.pill{display:flex;align-items:center;gap:2px;background:#eee;border-radius:8px;padding:2px;height:32px;box-sizing:border-box}
+.pill span{padding:0 10px;font-size:14px;color:#555;white-space:nowrap}
+.pill button{height:28px;background:#007a6e;color:#fff}
+.icon{width:32px;padding:0}
+.spacer{flex:1}
+</style></head><body><div class="shell"><aside></aside><div class="col">
+<header>
+  <button class="icon" aria-label="Side menu">≡</button>
+  <button class="unit">Central Kitchen of the Northern Regional Hospital, Building B ▾</button>
+  <div class="seg" role="radiogroup" aria-label="Workspace"><button role="radio" aria-checked="true">My workspace</button><button role="radio" aria-checked="false">Example</button></div>
+  <span class="spacer"></span>
+  <div class="pill"><span>30 days of trial</span><button>Subscribe</button></div>
+  <button class="icon" aria-label="Help">?</button>
+  <button class="icon" aria-label="Notifications">!</button>
+  <button class="icon" aria-label="Account">BT</button>
+</header>
+<main style="padding:24px"><h1>Home</h1></main>
+</div></div></body></html>
