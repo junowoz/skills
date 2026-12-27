@@ -1,6 +1,6 @@
 # Paywall compliance
 
-Rules change. This file is a working checklist, not legal advice. Items marked VERIFY were not confirmed at a primary source in the research (2026-12-21) or may have changed since. Before shipping, open the current Apple App Review Guidelines (3.1.2), Apple's Developer Program License Agreement Schedule 2, and Google Play's subscription policy, and run the app-store-review skill. For web checkout at scale, ask a lawyer in each market.
+Rules change. This file is a working checklist, not legal advice. Items marked VERIFY were not confirmed at a primary source in the research (2026-12-21) or may have changed since. Before shipping, open the current Apple App Review Guidelines (3.1.2), Apple's Developer Program License Agreement Schedule 2, and Google Play's subscription policy, and run `mobile-launch-app` if it is installed. For web checkout at scale, ask a lawyer in each market.
 
 ## Both stores
 - Before purchase show: subscription name, length of each period, price per period, what the person gets.

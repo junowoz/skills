@@ -18,7 +18,7 @@ Read on 1 December 2026. Rules, dates and fees change. Before relying on any lin
 | 5.1.1(iv): when a person declines a permission, offer an alternative (for example a typed address instead of location) | https://developer.apple.com/app-store/review/guidelines/ |
 | 5.1.2(i): disclose where personal data goes to third parties, including third-party AI, and get explicit permission first (13 November 2025) | https://developer.apple.com/news/?id=ey6d8onl |
 | 2.5.19 (new): no hidden, dormant or undocumented features; 2.3.14 (new): creative assets carry no prices or unverifiable claims (16 October 2026) | https://developer.apple.com/news/?id=92th7e5i |
-| Since 28 April 2026, uploads use Xcode 26 and the iOS 26 SDK. From April 2027, the iOS 27 SDK and a deployment target of iOS 15 or later | https://developer.apple.com/news/upcoming-requirements/ |
+| Since 28 April 2026, uploads use Xcode 26 and the iOS 26 SDK. Since 9 September 2026, the app must target iOS 13 or later. A move to the iOS 27 SDK in April 2027 is expected, and was not on this page on 26 December 2026 (UNVERIFIED) | https://developer.apple.com/news/upcoming-requirements/ |
 | From April 2027, every submission includes iPhone Duo screenshots | https://developer.apple.com/news/?id=kkphp5qo |
 | Age rating: new descriptors (Shared Location, Dating and Relationships) must be answered for all apps by 12 January 2027 | https://developer.apple.com/news/?id=yxkh08us |
 | Privacy manifests and required-reason API declarations, including third-party SDKs, required since 1 May 2024 | https://developer.apple.com/news/upcoming-requirements/ |

@@ -10,11 +10,11 @@ metadata:
 
 Type and color say what matters before a word is read. Both fail in the same way: too many values, each picked by eye, none with a job. So give each value a job and keep the set small.
 
-For work in the junowoz identity, fonts, weights, sizes and colors come from the `junowoz/design` repository. Elsewhere, use the project's own tokens and notation. This skill is about how they are built and used, and it does not choose a brand.
+For work in the junowoz identity, fonts, weights, sizes and colors come from the `junowoz/design` repository (values in `packages/tokens/src`). If you cannot read it, ask and do not guess a value. Elsewhere, use the project's own tokens and notation. This skill is about how they are built and used, and it does not choose a brand.
 
 ## Look before you change
 
-Count the values in use: `grep -rhoE "font-size:[^;]+|text-(xs|sm|base|lg|xl|[2-9]xl|\[[^]]+\])" src | sort | uniq -c | sort -rn`, and the same for colors. "There are 23 text sizes, 9 of them used once" explains the problem better than an opinion does.
+Count the values in use: `grep -rhoE "font-size:[^;]+|text-(xs|sm|base|lg|xl|[2-9]xl|\[[^]]+\])" src | sort | uniq -c | sort -rn`, and the same for colors: `grep -rhoiE "#[0-9a-f]{3,8}\b|(rgb|hsl|oklch)a?\([^)]+\)" src | sort | uniq -c | sort -rn`. Also look for the `font:` shorthand, which hides a size. "There are 23 text sizes, 9 of them used once" explains the problem better than an opinion does.
 
 Do not propose a new font or palette when someone asked for a fix.
 
@@ -50,16 +50,17 @@ More, with role names: `references/color.md`.
 ```bash
 node scripts/check-contrast.mjs "#6b7280" "#ffffff"          # one pair
 node scripts/check-contrast.mjs --pairs pairs.json           # many, exit 1 if one fails
+node scripts/check-contrast.mjs "#8a94a6" "#ffffff" --ui     # field border, icon, focus ring: 3:1
 ```
 
-It accepts hex, `rgb()` and `oklch()`, and mixes transparent text with its background. `pairs.json` is a list of `{ "name", "text", "on", "large" }`. Keep it in the repository with one line for each pair that the product uses, in light and dark.
+It accepts hex, `rgb()` and `oklch()`, and mixes transparent text with its background. `pairs.json` is a list of `{ "name", "text", "on", "large", "ui" }`. Keep it in the repository with one line for each pair that the product uses, in light and dark.
 
-If a pair fails, report the pair, the number and the nearest lightness that passes. The change of a brand color is the owner's choice.
+If a pair fails, report the pair, the number and the nearest lightness that passes, which the script prints. The change of a brand color is the owner's choice.
 
 ## Before you finish
 
 - [ ] No raw color or one-off size in a component.
 - [ ] Each pair of text and background was measured, in both themes.
 - [ ] Tried with a long name, a long word, and text 30% longer.
-- [ ] Tried at 200% text size and 320 px wide.
+- [ ] Tried at 200% text size, and separately at 320 px wide. They break different things.
 - [ ] In grayscale, the main action and the states are still clear.

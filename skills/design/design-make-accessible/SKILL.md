@@ -28,6 +28,8 @@ Do not write "WCAG compliant". Say what you tested and how. An automated tool fi
 
 ARIA changes what is announced and not what happens. `role="button"` on a `div` promises keys that you then have to write. Wrong ARIA is worse than none, so when in doubt remove it.
 
+The new element should look like the old one unless the look was the fault. Reset the browser's button style (`font: inherit; border: 0; background: none`) and compare a screenshot of before and after. *Why:* a fix that changes the design gets reverted.
+
 ### 2. Always show where the focus is
 
 Style `:focus-visible` and leave the browser's ring unless yours is at least as clear: 2 px, 3:1 against everything it touches (1.4.11). `outline: none` with no replacement leaves a keyboard user lost (2.4.7). A sticky header must not cover the focused element: give the scroller `scroll-padding` (2.4.11).
@@ -51,11 +53,11 @@ A label for each field. An icon button is named by its action ("Delete invoice")
 
 ### 6. Errors: say, mark, take them there
 
-The submit button **stays enabled**. On press, show each error next to its field, set `aria-invalid`, link the text with `aria-describedby` and focus the first field with an error. A disabled button cannot explain itself. Disable it only while the request runs. Details: `references/forms-and-messages.md`.
+The submit button **stays enabled**. On press, show each error next to its field, set `aria-invalid`, link the text with `aria-describedby` and focus the first field with an error. Mark every field that is wrong, not only the first, or the person meets the second error after fixing the first. Keep room for the message, so the button does not move under the finger. A disabled button cannot explain itself. Disable it only while the request runs. Details: `references/forms-and-messages.md`.
 
 ### 7. Color is never the only sign
 
-Add a word, an icon or a shape (1.4.1). Text needs 4.5:1; large text (24 px, or 18.66 px bold) and the parts of a control need 3:1. Measure the real pair with the checker in `design-set-type-and-color`.
+Add a word, an icon or a shape (1.4.1). Text needs 4.5:1; large text (24 px, or 18.66 px bold) and the parts of a control need 3:1. Measure the real pair with the checker in `design-set-type-and-color`, or with axe or the browser's color picker if that skill is not installed.
 
 ### 8. Announce what changes elsewhere
 

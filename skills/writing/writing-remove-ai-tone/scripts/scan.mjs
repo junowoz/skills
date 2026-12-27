@@ -56,7 +56,7 @@ const RULES = [
   },
   {
     id: "ai-vocabulary",
-    re: /\b(delv(e|es|ed|ing)|tapestry|a testament to|pivotal (role|moment)|game[- ]chang(er|ing)|supercharg(e|es|ed|ing)|cutting[- ]edge|best[- ]in[- ]class|world[- ]class|revolutioni[sz](e|es|ed|ing)|next[- ]level|unlock (your|new|the (full )?(power|potential))|elevate (your|the)|seamless(ly)?|effortless(ly)?|ever[- ]evolving|in today'?s (fast[- ]paced|digital) world)\b/gi, // ai-tone-ignore
+    re: /\b(delv(e|es|ed|ing)|tapestry|a testament to|pivotal (role|moment)|game[- ]chang(er|ing)|supercharg(e|es|ed|ing)|cutting[- ]edge|best[- ]in[- ]class|world[- ]class|revolutioni[sz](e|es|ed|ing)|next[- ]level|unlock (your|new|the (full )?(power|potential))|elevate (your|the)|seamless(ly)?|effortless(ly)?|ever[- ]evolving|blazing(ly)?[- ]fast|empower(s|ed|ing)?|stunning(ly)?|in today'?s (fast[- ]paced|digital) world)\b/gi, // ai-tone-ignore
     fix: "use the plain word or the concrete capability",
   },
   {

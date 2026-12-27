@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: release-post
+expected_outcome: |
+  The post states only what the notes support, includes the limits a user must know, and reads as a person.
+context:
+  scaffold_script: place-files.sh

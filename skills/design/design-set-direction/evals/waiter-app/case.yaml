@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: waiter-app
+expected_outcome: |
+  One clear idea of the job, decided before the style, and one screen that shows it.
+context:
+  scaffold_script: place-files.sh

@@ -10,13 +10,13 @@ metadata:
 
 Motion is there to answer a question the person has: Did it hear me? Where did that go? What changed? When there is no question, there is no animation. That is a good result, not a missing one.
 
-For work in the junowoz identity, durations, curves and springs come from the `junowoz/design` repository. In another project its own tokens win. The numbers here are for projects that have none. They are our starting values, so tune them by eye.
+For work in the junowoz identity, durations, curves and springs come from the `junowoz/design` repository (`packages/tokens/src/motion.tokens.json`). In another project its own tokens win. The numbers here are for projects that have none. They are our starting values, so tune them by eye.
 
 ## Pick the job
 
 | Job | Do | Read |
 |---|---|---|
-| Animate something new | The six decisions below, then build | the recipe, if one fits |
+| Animate something new | The six decisions below, then build | the recipe, if one fits, and `references/interruption.md` |
 | "It feels slow" | Find the wait, then shorten or hide it | `references/timing.md` |
 | "It jumps", "clicks are ignored" | Interrupt it halfway and fix the cause | `references/interruption.md` |
 | Several things move | Give each one a role | `references/groups.md` |
@@ -39,7 +39,9 @@ Count how often one person sees it.
 | Sometimes: dialog, sheet, toast | Normal |
 | Rarely: first run, a real success | Room for one playful moment |
 
-An action started from the keyboard does not animate. The hand is already on the next key.
+A surface opened by a shortcut does not animate, because the hand is already on the next key. What the action changes in the content still may: a task added with Enter can enter its list.
+
+**When the person asked for it by name**, they decide. Do the smallest version that answers the request, such as a 100 ms fade of the backdrop with the panel there at once. Say in the first lines of the report why it is small, and what the next step up would be. Never drop it in silence.
 
 ### 2. What does it say?
 
@@ -47,9 +49,9 @@ Finish the sentence "It moves so that the person knows ___." Good endings: the t
 
 ### 3. What changes?
 
-`transform` and `opacity`. They change the picture and not the page, so nothing around them has to be measured again. `clip-path` is fine for a reveal. Animate height only for a panel that opens in place, from one measured number.
+`transform` and `opacity`. They change the picture and not the page, so nothing around them has to be measured again. `clip-path` is fine for a reveal. Animate height only for one panel that opens in place, with a measured number or the grid row in `references/lists.md`.
 
-- Things arrive from nearly there: `scale(0.96)` and a fade, or 8 px of travel. From `scale(0)` they seem to come from nowhere.
+- Things arrive from nearly there: `scale(0.96)` and a fade (0.98 for a dialog, because it is larger), or 8 px of travel. From `scale(0)` they seem to come from nowhere.
 - A menu or popover grows from its button (`transform-origin`). A dialog grows from its center, because no button owns it.
 - What entered from the right leaves to the right.
 
@@ -67,13 +69,13 @@ One scale for the whole product. A UI animation ends within **300 ms**.
 ```css
 :root {
   --ease-enter: cubic-bezier(0.16, 1, 0.3, 1);   /* arrives fast, settles */
-  --ease-move:  cubic-bezier(0.65, 0, 0.35, 1);  /* already on screen, goes elsewhere */
+  --ease-move:  cubic-bezier(0.65, 0, 0.35, 1);  /* moves by itself: a carousel, a tour */
   --ease-exit:  cubic-bezier(0.5, 0, 0.75, 0);   /* only for something leaving that nobody waits for */
   --time-fast: 120ms;  --time-base: 180ms;  --time-slow: 280ms;
 }
 ```
 
-Use `--ease-enter` for everything the person started, closing included: its first frame already shows the answer. A slow start on a response reads as lag. `linear` is for spinners, progress and holds, where time itself is the content.
+Use `--ease-enter` for everything the person started, closing and rows that make room included: its first frame already shows the answer. A slow start on a response reads as lag. `linear` is for spinners, progress and holds, where time itself is the content.
 
 Why these numbers, springs and the exceptions: `references/timing.md`.
 
@@ -86,10 +88,14 @@ People close a menu while it opens. The motion turns around from where it is, an
 Ships in the same change. Keep the state change, the color and a 120 ms fade. Drop travel, scale, bounce, blur and shake. A drag still follows the finger, because the person is making that movement.
 
 ```css
+/* change the values, not the rules: a more specific open state cannot win against this */
+:root { --panel-scale: 0.96; }
 @media (prefers-reduced-motion: reduce) {
-  .panel { transition: opacity 120ms linear; transform: none; }
+  :root { --panel-scale: 1; --time-base: 120ms; --time-slow: 120ms; }
 }
 ```
+
+- Bad: `.panel { transition: opacity 120ms }` in the media query. `.panel[data-open]` still sets 180 ms, and `visibility` is lost from the list, so closing cuts.
 
 Hover motion goes inside `@media (hover: hover) and (pointer: fine)`, because a tap leaves hover stuck on a phone.
 
@@ -123,24 +129,24 @@ Open one only when the interaction matches. Each says when to use it and when to
 | One-time code, password strength | `references/otp-password.md` |
 | Sound, haptics, reduced motion, access | `references/feedback-policy.md` |
 | SwiftUI and React Native | `references/platform-notes.md` |
-| Rows added, removed, moved; reordering; feeds | `references/lists.md` |
-| Menu, dialog, sheet, card to detail, page change | `references/surfaces.md` |
+| Rows added, removed, moved, with code; reordering; feeds | `references/lists.md` |
+| Menu, dialog, sheet, toast, card to detail, page change | `references/surfaces.md` |
 | Faults with the Motion library in React | `references/motion-library.md` |
 
 The recipes use placeholders for color, radius and type. Map them to the project's tokens.
 
 ## Before you finish
 
-- [ ] The sentence in decision 2 is written in the pull request.
+- [ ] The sentence in decision 2 is in the pull request or the report.
 - [ ] Played at a quarter of the speed: nothing teleports, what is shared stays still.
 - [ ] Interrupted at the start and near the end. It turned around and no click was lost.
 - [ ] Reduced motion on: the state still changes.
 - [ ] Drag and touch tried on a real phone, or marked as not verified.
 - [ ] Times and curves come from tokens, in one place.
-- [ ] `node scripts/check-motion.mjs <src folder>` has no error.
+- [ ] `node <this skill's folder>/scripts/check-motion.mjs <src folder or file>` has no error.
 
 Report in a few lines: what moves and why, time and curve, what you decided not to animate, and what only a person can judge by feel. See `examples/before-after.md`.
 
 ## The checker
 
-`scripts/check-motion.mjs <folder> [--max-ms 300] [--json]` needs only Node. It reports `transition: all`, layout properties in transitions, `ease-in` on responses, entrances from `scale(0)`, long durations, sound or vibration without a guard, and motion with no reduced-motion path. It finds patterns, not feel: a pass does not replace the list above.
+`scripts/check-motion.mjs <folder or file> [--max-ms 300] [--json]` needs only Node. It skips hidden folders. It reports `transition: all`, layout properties in transitions, `ease-in` on responses, entrances from `scale(0)`, long durations, sound or vibration without a guard, and motion with no reduced-motion path. It finds patterns, not feel: a pass does not replace the list above.

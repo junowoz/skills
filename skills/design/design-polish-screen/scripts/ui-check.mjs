@@ -473,7 +473,17 @@ export function scanText(text, file, cfg, rel = file, project = null) {
     if (isMarkup) {
       const txt = /(?<=>)([^<>{}\n][^<>{}]*)(?=<)/g;
       let tx;
-      while ((tx = txt.exec(work))) check(tx[1], tx.index);
+      const prose = isHtml ? work.replace(/<(script|style|code|pre)\b[\s\S]*?<\/\1>/gi, blank) : work;
+      while ((tx = txt.exec(prose))) {
+        const s = tx[1].trim();
+        check(s, tx.index);
+        if (/\w\(e?s\)/.test(s)) add('manual-plural', tx.index, `"${s.slice(0, 40)}": write the plural the count needs.`);
+        const amount = /(?:R\$|US\$|[$€£])\s?(?:\d{4,}(?:[.,]\d+)?|\d[\d.,]*[.,]\d)(?![\d.,])/.exec(s);
+        if (amount) add('manual-format', tx.index, `Amount "${amount[0]}" is not formatted for a reader. Add separators and two decimals.`);
+        const iso = /(?<![\w/-])\d{4}-\d{2}-\d{2}(?![\w-])/.exec(s);
+        if (iso && !/<code\b[^>]*>$/.test(prose.slice(0, tx.index))) add('manual-format', tx.index, `Raw date "${iso[0]}". Write it the way the reader does.`);
+        if (/^\p{Extended_Pictographic}/u.test(s) && !/^[©®™]/.test(s)) add('vague-copy', tx.index, `Emoji used as an icon: "${s.slice(0, 24)}". Use the icon set, or nothing.`);
+      }
     }
 
     // ---- tags: raw controls, labels, alt text

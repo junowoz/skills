@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { scanProject, exitCodeFor, globToRegex } from '../ui-check.mjs';
+import { scanProject, scanText, resolveConfig, exitCodeFor, globToRegex } from '../ui-check.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const fx = (p) => path.join(here, 'fixtures', p);
@@ -97,4 +97,13 @@ test('glob matching', () => {
   assert.ok(globToRegex('**/*.test.*').test('src/a.test.tsx'));
   assert.ok(globToRegex('**/tokens.*').test('tokens.css'));
   assert.ok(!globToRegex('**/ui/**').test('src/app/page.tsx'));
+});
+
+test('page text: raw amounts, dates, (s) and emoji icons', () => {
+  const rules = (html) => scanText(html, 'a.html', resolveConfig()).findings.map((f) => f.rule);
+  assert.deepEqual(rules('<p>$18240.5</p>'), ['manual-format']);
+  assert.deepEqual(rules('<td>2026-05-28</td>'), ['manual-format']);
+  assert.deepEqual(rules('<p>2 invoice(s)</p>'), ['manual-plural']);
+  assert.deepEqual(rules('<h2>\u{1F680} Fast</h2>'), ['vague-copy']);
+  assert.deepEqual(rules('<p>$18,240.50 due May 28, 2026, 2 invoices, $950, $1,234</p><code>2026-05-28</code><script>f("$1234.5")</script>'), []);
 });

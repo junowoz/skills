@@ -40,11 +40,11 @@ What happened, then what to do. Two sentences at most, next to where it happened
 | Error 402 | Your bank refused the card. Try another card or call the bank |
 | Password too short | Use at least 12 characters |
 
-Never show the raw message of a server. If you do not know the cause, say what did not happen and what is safe: "The payment did not go through. You were not charged." Only write that last sentence when the system knows it.
+Never show the raw message of a server. If you do not know the cause, say what did not happen and what is safe: "The payment did not go through. You were not charged." Only write that last sentence when the system knows it. When a payment ends with no answer, say that: "We do not know yet if the payment went through. Check your bank before you try again." A person told to just try again may pay twice.
 
 ### 3. Undo before you ask
 
-If it can be reversed, do it and offer Undo. Ask only when it is final, costly or affects others. Then the title names the action and the thing, the text says what is lost, with numbers, and the button repeats the verb. "Are you sure?" says nothing.
+If it can be reversed, do it and offer Undo. Ask only when it is final, costly or affects others. Then the title names the action and the thing, the text says what is lost, with numbers, and the button repeats the verb. "Are you sure?" says nothing. An action that can be reversed but costs something meanwhile, such as canceling a plan, also asks, and says from when it counts and how to come back.
 
 - Good: "Delete Acme? This removes 12 invoices and their links. You cannot undo it." Buttons: "Delete Acme", "Keep it".
 
@@ -60,7 +60,7 @@ What this is, why it is worth it, and one action. No results: repeat the search 
 
 - A label is a noun ("Work email"). A placeholder is an example (`ana@example.com`) and never the label.
 - Tell the rule before the mistake: "At least 12 characters" below the field, from the start.
-- A switch names what is on: "Send read receipts". "Don't send" turned off makes people think twice.
+- A switch names what is on: "Send read receipts". "Don't send" turned off makes people think twice. If the stored setting has the opposite meaning (`emailOptOut`), turn the value around in the code and keep the positive label. Changing only the words would flip what people already chose.
 - A link says where it goes: "See prices" and not "Click here". Screen readers list links with no text around them.
 
 ### 7. Simple, short, for everyone
@@ -97,6 +97,6 @@ The price, the renewal and the end date are where the decision is made. "No than
 - [ ] Each error has a way out.
 - [ ] One word for each thing, checked with a search.
 - [ ] 30% longer still fits.
-- [ ] `node scripts/check-copy.mjs <src or locale folder>`
+- [ ] `node scripts/check-copy.mjs <src, locale folder or the file with the text>`. Read how many files it checked: text kept in a `.js` or `.json` with an unusual name is read only when you name the file.
 
 Deliver a table: where, now, new, why. Mark what only the owner can confirm, such as a refund rule. Examples: `examples/before-after.md`.

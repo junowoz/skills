@@ -101,5 +101,5 @@ Decorative loops stop off screen and in hidden tabs, and show one still frame un
 6. Throttle CPU 4x and network to slow 3G: animation degrades without breaking state.
 7. Sound and haptic: default off or optional, each with a twin.
 8. Interrupt it: tap during the animation, navigate away, rotate. State must end consistent.
-9. Run `node scripts/check-motion.mjs <src folder>`.
+9. Run `node <this skill's folder>/scripts/check-motion.mjs <src folder or file>`.
 10. Take a before and after screenshot for each fix when the screen is used on phones.

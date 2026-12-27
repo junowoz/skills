@@ -30,7 +30,7 @@ Unless the user asks only for a report, the run ends with the screens fixed.
 1. **List what to test.** The screens the change touches, plus every state that
    changes layout: empty, loading, error, long content, signed out, the open menu,
    the open sheet or dialog. A list of five URLs with no states is not a test.
-2. **Serve a production build.** `next dev`, Vite dev and other dev servers send
+2. **Serve a production build.** With no build step, the server the project has is the real one: say so. `next dev`, Vite dev and other dev servers send
    unminified bundles, so a 3G measurement of them means nothing. Build and serve the
    real output (the project's preview command). Say which one was used.
 3. **Scan.** Run `scan` on every URL (see below). It gives the mechanical findings
@@ -38,8 +38,9 @@ Unless the user asks only for a report, the run ends with the screens fixed.
 4. **Look.** Open the screenshots yourself: every width for each screen and the 3G
    filmstrip. The script cannot see "feels off": use `references/what-feels-off.md`.
    Then drive the flows by touch (tap, drag, scroll, type) with Playwright; a page
-   that only loaded was not tested.
-5. **Write the list before fixing.** One row per defect: screen, condition (width,
+   that only loaded was not tested. For each action that costs something (money, a
+   delete, a message to someone), do the two taps below in "Touch".
+5. **Write the list before fixing.** Sort it: lost or false data and accidental actions first, looks last. One row per defect: screen, condition (width,
    touch, 3G), what is wrong, the measurement or the screenshot that shows it.
 6. **Fix one defect at a time**, each with its pair:
    - take `shot --phase before` **before touching the code** (same URL, width, state);
@@ -48,14 +49,25 @@ Unless the user asks only for a report, the run ends with the screens fixed.
    - look at both images. If the after does not show the difference, the fix is not
      done or the shot frames the wrong thing.
    - add the entry to `fixes.json` (format below).
+   When several defects live in the same lines, take all the before shots first and fix
+   them together. Say so in the report, because each after then shows every fix.
 7. **Scan again** all screens, not only the fixed ones: a fix at 375 px often breaks
    768 px. Repeat until clean, at most 5 rounds; then report what is left and why.
 8. **Run the project's own checks** for what was touched (types, lint, tests).
 9. **Report** with `report`, and send the summary (format below).
 
 Ask first only when a fix changes a product decision (removing content, changing
-copy with legal or commercial meaning, changing behaviour). Layout, sizing, loading
+copy with legal or commercial meaning, a new price or rule). Layout, sizing, loading
 states, touch targets and wrapping need no confirmation.
+
+**A fix that makes a costly action easier to reach also makes it safe.** Refund, delete,
+pay, send: when you bring it out of a hover state or make it larger, add in the same fix
+an undo, or a confirmation that names the thing and the amount, and block the second
+request on both sides. This is not a product decision to leave open: without it the fix
+creates a worse defect than the one it removes. Report it as a choice they can change.
+
+- Bad: Refund is now always visible and one tap sends the money. "Please decide."
+- Good: Refund is visible and asks "Refund $24.00 to Ana Lima?". A second tap sends nothing.
 
 ## The four conditions
 
@@ -76,6 +88,31 @@ check, you drive: use `locator.tap()` and `page.touchscreen`, never `click()` or
 `hover()`, for menus, sheets, drags, sliders and carousels, and confirm that nothing
 depends on hover, that a drag does not scroll the page, and that a fixed bar or the
 keyboard does not cover the field or the primary action.
+
+Two taps for an action that hides until hover, or that costs something:
+- **Blind tap**: tap the place where the hidden control would be (`page.touchscreen.tap`),
+  and look at the requests. The first tap can show the control and press it at once, so
+  the person triggers something they never saw. Checking only that it is invisible misses this.
+- **Double tap** with the request slowed: one request, and the control shows it is running.
+
+```js
+// page: a touch context at 375 px. box: where the hidden control sits. Point it at a stub, never at real money.
+const sent = [];
+page.on("request", (r) => { if (r.method() !== "GET") sent.push(r.url()); });
+await page.route("**/api/**", async (r) => { await new Promise((ok) => setTimeout(ok, 1500)); r.continue(); });
+const x = box.x + box.width / 2, y = box.y + box.height / 2;
+await page.touchscreen.tap(x, y);                          // blind tap
+await page.waitForTimeout(150);
+console.log("blind tap sent", sent.length);                // must be 0
+sent.length = 0;
+await page.reload();                                       // start clean, then go to the last step
+await confirm.tap(); await confirm.tap({ force: true });   // double tap on the control that sends
+await page.waitForTimeout(2000);
+console.log("double tap sent", sent.length);               // must be 1
+```
+
+After a tap, wait 150 ms before you check what is visible: a hover state can flash for
+one frame and give a false pass.
 
 ### 3. Throttled 3G
 The 3G pass loads each URL at 375 px touch with Chrome's "Fast 3G" preset
@@ -119,11 +156,17 @@ Useful `shot` flags: `--selector css` frames one element (best for small defects
 a full page at 1920 px hides a 4 px problem), `--full` captures the whole page,
 `--net 3g` captures under throttling, `--eval "js"` runs code before the capture
 (open a menu, scroll, fill a field) and `--height` sets the viewport height.
-`--cookie name=value` signs in. Playwright missing: `NODE_PATH=<project>/node_modules`.
+`--cookie name=value` signs in, or picks a state when a stub server reads it (`references/worst-case-data.md`).
+`--settle 3000` limits the wait for the network: use it when you hold a request open on purpose.
+In `scan`, `--allow-status 500` accepts the failure you caused to see the error state. Playwright missing: `NODE_PATH=<project>/node_modules`.
 States that need several steps: write a short Playwright script that reuses the
 same viewport and saves to `<out>/fixes/NN-name-before.png` and `-after.png`.
 
-Two traps in such a script, both seen in real runs:
+Traps, all seen in real runs:
+- A test that sends changes the data for the next one. Start the stub again before each pair, or the before and the after show different rows.
+- A second `scan` replaces the numbers of the first. Give it another `--out` when you want 3G before and after.
+- A scan of eight widths and 3G takes about a minute for each address. For extra states use fewer widths.
+- A full-page capture draws fixed and sticky bars in the middle of a long page. That is the capture, not a defect.
 - A full-page screenshot (`fullPage: true`) of a page taller than the viewport is taken
   with touch on, but after it Chromium stops matching `(pointer: coarse)` and
   `(hover: none)` on that page: every later measurement or capture shows the mouse
@@ -159,8 +202,11 @@ check what the prerendered HTML of the real build contains before reading a film
 | --- | --- | --- |
 | `overflow-x` | the document or an element is wider than the viewport | every width, and `--sweep` |
 | `tap-target` | a control smaller than 44 x 44 px (links inside a sentence are exempt) | touch |
+| `hover-only` | a control that a `:hover` rule shows and touch cannot see | touch |
+| `covered-end` | a fixed bar covers the end of the page after scrolling down | touch |
+| `raw-value` | `null`, `undefined`, `NaN`, `Invalid Date` or a floating point tail as text | every width |
 | `input-zoom` | a field with text under 16 px | touch |
-| `text-cut` | text hidden by `overflow` with no ellipsis | every width |
+| `text-cut` | text hidden by `overflow` with no ellipsis, or a placeholder longer than its field | every width |
 | `image-broken` | an image that did not load | every width |
 | `fixed-bars` | fixed and sticky bars cover more than 35 % of a phone screen | under 768 px |
 | `console-error`, `request-failed` | errors and failed or 4xx/5xx requests | every width |
@@ -172,7 +218,8 @@ button to a page, confirm the scan reports `overflow-x` and `tap-target`, remove
 
 ## Summary format
 
-Send this at the end (`summary.md` has the table; add the rest):
+Send this at the end (`summary.md` has the table and the 3G numbers; add the rest). When the
+person names a file, such as `report.md`, write it there and correct the image paths:
 
 1. **What was tested**: screens and states, the build served, widths, touch, network preset.
 2. **Fixes**: the table, one row per fix, with both screenshots.

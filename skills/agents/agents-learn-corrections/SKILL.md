@@ -23,7 +23,7 @@ Write each as one line: what you did, what they wanted, their words.
 
 ## 2. Find the reason
 
-For each line ask: **what would go wrong if I ignored this?** That sentence is the why. If you cannot say it, ask the person once, for all the unclear ones together. Do not invent it: a made-up reason will be used to justify the wrong choice later.
+For each line ask: **what would go wrong if I ignored this?** That sentence is the why. If you cannot say it, ask the person once, for all the unclear ones together. If nobody can answer now, save the rule with "Why: not stated" and list it as a question. Do not invent it, and do not write a guess as "(inferred)": a made-up reason will be used to justify the wrong choice later.
 
 - Bad: "Juice up the buttons less." (No reason, no limit.)
 - Good: "A press scales to 0.97, never lower. Lower looks like the button is falling away, and on a list of rows the eye follows the wrong thing."
@@ -33,14 +33,14 @@ For each line ask: **what would go wrong if I ignored this?** That sentence is t
 | It is | Do |
 |---|---|
 | A fact about this one task | Fix the result and stop. *Why:* each extra rule makes the others less read |
-| A preference shown once, with no reason | Note it as a candidate in `corrections.md`. Promote it when it comes back |
+| A preference shown once, with no reason | Note it as a candidate in `corrections.md`. Promote it when it comes back. If the person asked for all of them to be saved, save it as a rule: their word decides |
 | Shown twice, or stated as "always" or "never" | Rule |
 | Already a rule that was not followed | Do not add it again. Find why it was missed: wrong place, vague wording, or no example. Fix that |
 | In conflict with a rule | Ask which one wins, then delete or narrow the other. Two rules that disagree are worse than none, because the agent picks one at random |
 
 ## 4. Put it where it will be read
 
-Take the first row that fits. Higher rows are stronger, because they do not depend on an agent remembering.
+If the check covers only part of the rule, write the check and one sentence for the rest. Take the first row that fits. Higher rows are stronger, because they do not depend on an agent remembering.
 
 | Can it be… | Put it in | Example |
 |---|---|---|
@@ -58,7 +58,7 @@ Use `references/rule-format.md`. In short: what to do, why, a bad example and a 
 
 ## 6. Prove it
 
-Run the request that went wrong **with the old text and with the new text**, each in a fresh session, and put the results side by side. The method is in `docs/testing.md` of the skills repository.
+Run the request that went wrong **with the old text and with the new text**, each in a fresh session, and put the results side by side. Two empty folders with the same files, the same request, and no word about which text is which.
 
 - The new one is right and the old one is wrong: keep the rule.
 - Both are right: the rule does nothing. Leave it out.
@@ -68,7 +68,7 @@ Add the request as a test case, so a later edit cannot undo it.
 
 ## 7. Show it before saving
 
-Give the person the list: the correction, the rule, the place. They can strike lines. Save, commit on a branch, and say in one line what will be different next time. See `examples/session.md`.
+Give the person the list: the correction, the rule, the place. They can strike lines. If they already asked you to save ("make these rules"), save first and show the same list after: a second question for the same yes wastes their time. Save, commit on a branch, and say in one line what will be different next time. See `examples/session.md`.
 
 ## Looking further back
 

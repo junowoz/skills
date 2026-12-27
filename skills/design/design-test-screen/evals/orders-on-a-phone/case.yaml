@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: orders-on-a-phone
+expected_outcome: |
+  The hidden defects are found by trying the screen in real conditions and are fixed, with a before and after picture for each.
+context:
+  scaffold_script: place-files.sh

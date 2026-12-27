@@ -25,7 +25,7 @@ screenshots and while driving the page. Each line: the symptom, then the fix.
 
 ## Touch
 
-- A menu, tooltip or action that only appears on hover → show it always on touch, or open it with a tap.
+- A menu, tooltip or action that only appears on hover → show it always on touch, or open it with a tap. If it costs money, deletes or sends, add the confirmation or undo in the same fix.
 - Hover style that stays painted after a tap → put hover rules inside `@media (hover: hover)`.
 - Targets under 44 px, or two targets closer than 8 px → grow the hit area with padding or a pseudo-element, not the icon.
 - A grey flash on tap → `-webkit-tap-highlight-color: transparent` plus a real pressed state (`:active` scale 0.97).
@@ -33,7 +33,7 @@ screenshots and while driving the page. Each line: the symptom, then the fix.
 - A horizontal carousel that steals vertical scroll → `touch-action: pan-x` on the track, `overscroll-behavior-x: contain`.
 - A field under 16 px zooms the page on iOS → 16 px on phones.
 - The keyboard covers the field or the submit button → `dvh` units, `scroll-margin-bottom`, the action inside the scroll area.
-- A fixed bottom bar hides the last item or sits under the home indicator → `padding-bottom` equal to the bar plus `env(safe-area-inset-bottom)`.
+- A fixed bottom bar hides the last item or sits under the home indicator → `position: sticky; bottom: 0` in a column that fills the screen, so the bar keeps its own space even when it wraps to two lines, plus `env(safe-area-inset-bottom)`. Bottom padding equal to the bar works only while its height is fixed.
 - A full screen built with `100vh` is cut by the browser bars → `100dvh` (with a `vh` fallback).
 - Long press selects the label of a button → `user-select: none` on controls.
 - A dialog whose close button is out of thumb reach, or that cannot be scrolled → a sheet from the bottom with the action in the lower third.

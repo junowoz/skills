@@ -13,7 +13,8 @@ A person acts again as soon as the screen lets them. Up to about 100 ms an answe
 | Situation | Curve |
 |---|---|
 | Arrives, or answers a tap | `--ease-enter` |
-| Moves from one place to another on screen | `--ease-move` |
+| Rows that make room after the person added, deleted or sorted | `--ease-enter`: it is an answer |
+| Moves on screen with nobody having asked, such as a carousel | `--ease-move` |
 | Leaves by itself, such as a toast that times out | `--ease-exit`, short |
 | Color only | `--ease-enter`, or `linear` when under 150 ms |
 | Spinner, progress, hold | `linear` |

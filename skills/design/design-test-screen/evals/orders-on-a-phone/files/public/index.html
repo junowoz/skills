@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Orders</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/24px system-ui, sans-serif; color: #20221f; background: #f5f6f3; padding-bottom: 40px; }
+  header { padding: 16px; background: #fff; border-bottom: 1px solid #d8dbd3; display: flex; gap: 16px; align-items: center; }
+  h1 { font-size: 24px; line-height: 32px; margin: 0; }
+  input { font: inherit; font-size: 14px; height: 36px; padding: 0 12px; border: 1px solid #858a7e; border-radius: 8px; width: 260px; }
+  main { padding: 16px; max-width: 720px; margin: 0 auto; }
+  .order { position: relative; display: flex; gap: 16px; align-items: center; background: #fff; border: 1px solid #d8dbd3; border-radius: 12px; padding: 16px; margin-bottom: 8px; }
+  .who { flex: 1; white-space: nowrap; }
+  .who small { display: block; color: #5c6157; font-size: 14px; }
+  .total { font-weight: 600; }
+  .status { font-size: 14px; }
+  .actions { display: none; position: absolute; right: 8px; top: 8px; background: #fff; }
+  .order:hover .actions { display: block; }
+  button { font: inherit; min-height: 44px; padding: 0 16px; border: 1px solid #858a7e; border-radius: 8px; background: #fff; color: inherit; cursor: pointer; }
+  .bar { position: fixed; left: 0; right: 0; bottom: 0; background: #20221f; color: #fff; padding: 24px 16px; display: flex; justify-content: space-between; }
+  :focus-visible { outline: 2px solid #1f5fbf; outline-offset: 2px; }
+</style>
+</head>
+<body>
+<header><h1>Orders</h1><input id="q" aria-label="Search orders" placeholder="Search by customer or item"></header>
+<main id="list"></main>
+<div class="bar"><span id="count"></span><b id="sum"></b></div>
+<script>
+  const $ = (id) => document.getElementById(id);
+  let orders = [];
+  function draw() {
+    const q = $("q").value.toLowerCase();
+    const shown = orders.filter((o) => (o.customer + o.item).toLowerCase().includes(q));
+    $("list").innerHTML = shown.map((o) => `<div class="order">
+      <div class="who">${o.customer}<small>${o.item}, ${o.date}</small></div>
+      <span class="status">${o.status}</span><span class="total">$${o.total}</span>
+      <div class="actions"><button onclick="refund(${o.id})">Refund</button></div></div>`).join("");
+    $("count").textContent = shown.length + " orders";
+    $("sum").textContent = "$" + shown.reduce((s, o) => s + o.total, 0);
+  }
+  async function refund(id) {
+    const r = await fetch("/api/orders/" + id + "/refund", { method: "POST" });
+    const done = await r.json();
+    orders = orders.map((o) => (o.id === id ? done : o));
+    draw();
+  }
+  fetch("/api/orders").then((r) => r.json()).then((d) => { orders = d; draw(); });
+  $("q").oninput = draw;
+</script>
+</body>
+</html>

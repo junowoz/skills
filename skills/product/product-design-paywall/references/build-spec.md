@@ -49,7 +49,7 @@ Test each with StoreKit test configuration and Play test tracks, and with worst-
 - CTA press: scale 0.97, 100 to 150 ms ease-out. While purchasing, keep width, swap label for a spinner.
 - The hero may move (slow loop, before/after, a chart drawn once). Everything below stays still. Respect reduced motion: one still frame.
 - The paywall enters like the next onboarding step, not like a modal ambush.
-- Close appears with the screen. A soft fade of the close after 1 to 2 seconds is common but it must be reachable and visible. Never fake or tiny. Do not delay it for 10 seconds.
+- Close appears with the screen. Visible and reachable from the first frame, with no fade or delay. Never fake or tiny. *Why:* a close that arrives late reads as a trap, and it is the first thing a reviewer looks for.
 - Do not add pause or play buttons to animations. Stop them off screen and in a hidden tab.
 
 ## Accessibility

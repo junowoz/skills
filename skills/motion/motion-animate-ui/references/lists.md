@@ -15,6 +15,27 @@ A list is a place people keep their eye on. When a row is added, removed or move
 
 Measure the old place, change the order, measure the new place, put the row back with `transform`, and let it travel to zero. Layout is read twice and then never during the motion.
 
+In plain JavaScript this needs one element for each id that survives the change. A list rebuilt with `innerHTML` has nothing left to move, so make that change first.
+
+```js
+// rows: Map of id to element. change() edits the DOM and keeps the elements.
+function moveRows(list, rows, change) {
+  const top = (el) => el.getBoundingClientRect().top - list.getBoundingClientRect().top;
+  const before = new Map([...rows.values()].map((el) => [el, top(el)])); // where they are now, even halfway
+  change();
+  const moved = [...rows.values()].filter((el) => before.has(el) && !el.matches(".leaving"));
+  for (const el of moved) { el.style.transitionProperty = "opacity"; el.style.transform = "none"; } // a running fade goes on
+  const shift = moved.map((el) => before.get(el) - top(el));
+  moved.forEach((el, i) => { el.style.transform = `translateY(${shift[i]}px)`; });
+  list.offsetHeight; // apply the starting places
+  for (const el of moved) { el.style.transitionProperty = ""; el.style.transform = ""; }
+}
+```
+
+- **The row that leaves** goes out of the layout (`position: absolute` at its old `top`), becomes `inert` and fades. Remove it when its animations end, and only if it is still leaving: Undo may have called it back. Undo reuses the same element.
+- **The card around the rows shrinks at once.** With `overflow: hidden` it cuts the rows that are still travelling up. Put the bottom edge on the last row, or, when the list is short, let the leaving row close its own height, as below. Put the row's padding and border on the inner element, because padding outside it stays open at `0fr`. The row fades and closes together, and is removed at the end. With reduced motion it fades and is removed, with no closing.
+- Record the frames once. `transition-property: none, opacity` is invalid CSS, is ignored in silence, and the rows jump.
+
 If the order changes again halfway, measure where the row is **on screen now**, not where it was going. Otherwise it jumps.
 
 For a height that opens and closes, animate one grid row:
@@ -26,7 +47,7 @@ For a height that opens and closes, animate one grid row:
 ```
 
 - Bad: `max-height: 1000px`. The time is spent on height that is not there, so closing seems to wait first.
-- This does cause layout on each frame. Use it for one section, not for forty rows.
+- This does cause layout on each frame. Use it for one section or one row of a short list, not for forty at a time.
 
 ## New items while someone reads
 
@@ -40,4 +61,4 @@ The row lifts with a small shadow, the others make room before the drop, and it 
 
 - A table row cannot leave the layout while its table stays. Fade its cells, then remove it, or animate a copy laid over it.
 - A virtual list removes rows that leave the screen. Animate only rows that are visible both before and after.
-- Deleting a row that has focus: move the focus first (see `design-make-accessible`).
+- Deleting a row that has focus: move the focus first, to the next row, or to the field that adds rows when the list is empty.

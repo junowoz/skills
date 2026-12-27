@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: dark-mode-help
+expected_outcome: |
+  A small set of roles for type and color, measured in both themes.
+context:
+  scaffold_script: place-files.sh

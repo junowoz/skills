@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Inter, system-ui, sans-serif; background: #f9fafb; color: #111827; }
+  .hero { background: linear-gradient(135deg, #6366f1, #a855f7); color: #fff; text-align: center; padding: 56px 20px; border-radius: 0 0 32px 32px; }
+  .hero h1 { font-size: 44px; margin: 0 0 10px; }
+  .hero p { opacity: .8; margin: 0 0 22px; font-size: 17px; }
+  .btn { background: linear-gradient(135deg, #6366f1, #a855f7); color: #fff; border: 0; border-radius: 999px; padding: 9px 18px; font-size: 13px; transition: all .4s ease; cursor: pointer; outline: none; }
+  .btn:hover { transform: translateY(-3px) scale(1.05); box-shadow: 0 12px 30px rgba(99,102,241,.5); }
+  .hero .btn { background: #fff; color: #6366f1; }
+  .wrap { max-width: 1100px; margin: -30px auto 40px; padding: 0 20px; }
+  .cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+  .card { background: #fff; border-radius: 22px; padding: 22px; box-shadow: 0 10px 40px rgba(0,0,0,.08); transition: all .4s ease; }
+  .card:hover { transform: translateY(-6px); }
+  .icon { width: 42px; height: 42px; border-radius: 14px; background: #ede9fe; display: grid; place-items: center; margin-bottom: 14px; }
+  .label { color: #9ca3af; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; }
+  .value { font-size: 27px; font-weight: 800; }
+  .trend { font-size: 11px; color: #34d399; }
+  h2 { font-size: 21px; margin: 34px 0 13px; }
+  table { width: 100%; border-collapse: collapse; }
+  th { text-align: left; font-size: 11px; color: #9ca3af; padding: 9px; }
+  td { padding: 13px 9px; border-top: 1px solid #f3f4f6; font-size: 14px; }
+  .badge { border-radius: 99px; padding: 3px 9px; font-size: 11px; }
+  .paid { background: #d1fae5; color: #34d399; } .late { background: #fee2e2; color: #f87171; } .sent { background: #e0e7ff; color: #818cf8; }
+  .more { color: #a855f7; cursor: pointer; font-size: 13px; }
+  .quotes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .quotes p { font-size: 13px; color: #6b7280; }
+  .note { font-size: 13px; color: #6b7280; }
+</style>
+</head>
+<body>
+<section class="hero">
+  <h1>Welcome back, Marina! 👋</h1>
+  <p>Unlock the power of seamless invoicing. Your business, elevated.</p>
+  <button class="btn" onclick="say('New invoice opened')">✨ Get Started</button>
+</section>
+<div class="wrap">
+  <div class="cards">
+    <div class="card"><div class="icon">💰</div><div class="label">Received in June</div><div class="value">$18240.5</div><div class="trend">▲ this month</div></div>
+    <div class="card"><div class="icon">⏰</div><div class="label">Overdue</div><div class="value">$4310</div><div class="trend">2 invoice(s)</div></div>
+    <div class="card"><div class="icon">📨</div><div class="label">Waiting</div><div class="value">$7,905.00</div><div class="trend">3 invoice(s)</div></div>
+    <div class="card"><div class="icon">⚡</div><div class="label">Productivity</div><div class="value">98%</div><div class="trend">▲ Amazing!</div></div>
+  </div>
+  <h2>🧾 Recent Invoices</h2>
+  <div class="card">
+    <table>
+      <tr><th>CLIENT</th><th>NUMBER</th><th>DUE</th><th>AMOUNT</th><th>STATUS</th><th></th></tr>
+      <tr><td>Oficina Prado</td><td>0231</td><td>2026-05-28</td><td>$2890</td><td><span class="badge late">Late</span></td><td><div class="more" onclick="say('Reminder sent for 0231')">Submit</div></td></tr>
+      <tr><td>Casa Lume Interiors</td><td>0234</td><td>2026-06-03</td><td>$1420</td><td><span class="badge late">Late</span></td><td><div class="more" onclick="say('Reminder sent for 0234')">Submit</div></td></tr>
+      <tr><td>Norte Bikes</td><td>0238</td><td>2026-06-30</td><td>$3300</td><td><span class="badge sent">Sent</span></td><td></td></tr>
+      <tr><td>Studio Farol</td><td>0239</td><td>2026-07-02</td><td>$2605</td><td><span class="badge sent">Sent</span></td><td></td></tr>
+      <tr><td>Padaria Aurora</td><td>0240</td><td>2026-07-05</td><td>$2000</td><td><span class="badge sent">Sent</span></td><td></td></tr>
+      <tr><td>Norte Bikes</td><td>0229</td><td>2026-06-10</td><td>$3150.5</td><td><span class="badge paid">Paid</span></td><td></td></tr>
+    </table>
+  </div>
+  <p class="note" id="msg" role="status"></p>
+  <h2>💜 Loved by Thousands</h2>
+  <div class="quotes">
+    <div class="card"><p>"This changed how we work. A total game changer!"</p><b>Sarah J., CEO</b></div>
+    <div class="card"><p>"Beautiful, fast and simply delightful."</p><b>Mike T., Founder</b></div>
+    <div class="card"><p>"I can't imagine my life without it."</p><b>Emma R., Designer</b></div>
+  </div>
+</div>
+<script>function say(t){document.getElementById("msg").textContent=t}</script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: bloated-claude-md
+expected_outcome: |
+  A short file with only what an agent cannot find by itself, true to the project.
+context:
+  scaffold_script: place-files.sh

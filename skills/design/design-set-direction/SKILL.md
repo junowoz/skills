@@ -10,7 +10,7 @@ metadata:
 
 A generic screen is usually a screen where nobody decided anything. The style comes last. First come one person, one job, and a clear idea of what may wait.
 
-For work in the junowoz identity, the look (type, color, radius, components, motion) comes from the `junowoz/design` repository. This skill decides what to build with it.
+For work in the junowoz identity, the look (type, color, radius, components, motion) comes from the `junowoz/design` repository (values in `packages/tokens/src`, components in `packages/ui`). This skill decides what to build with it.
 
 ## 1. Say it in one sentence
 
@@ -59,7 +59,7 @@ When the way is not clear, make two or three. They differ in **what comes first 
 | A. List by debt | People act on the largest | Few clients | Many small debts |
 | B. One at a time | People avoid the task | Phone, two minutes | They want an overview |
 
-Use real content, long names and an empty account. Prototype what is uncertain: a gesture needs a phone, an order needs only boxes. Then recommend one and say why. `references/prototype.md`.
+Use real content, long names and an empty account. Prototype what is uncertain: a gesture needs a phone, an order needs only boxes. Then recommend one, say why, and build on it. The person can pick another, so keep the table. `references/prototype.md`.
 
 ## 6. Check it against the principles
 
@@ -78,6 +78,8 @@ They are in order. When two conflict, the higher one wins. Joy never costs clari
 
 ## Deliver
 
+If the request also asks for the screen, do both in one go: write this page first, then build your pick. Stopping for approval in the middle gives them half of what they asked for.
+
 One page, before code: the sentence, now / one step away / not here, the versions with your pick, the idea it is known for, the states (empty, loading, error, full, no access), and what you guessed. Example: `examples/reminders.md`.
 
-Then build with `design-fix-layout` for structure, `design-set-type-and-color`, `writing-write-interface-copy` and `motion-animate-ui`, and try it with `design-test-screen`.
+Then build with `design-fix-layout` for structure, `design-set-type-and-color`, `writing-write-interface-copy` and `motion-animate-ui`, and try it with `design-test-screen`. If one is not installed, go on with the project's own rules and say which check was not made.

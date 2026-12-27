@@ -1,7 +1,9 @@
 #!/usr/bin/env node
 // WCAG 2.x contrast for hex, rgb() and oklch() colors, transparency included.
-// Usage: node check-contrast.mjs <text> <background> [--large]
-//        node check-contrast.mjs --pairs pairs.json     [{ "name", "text", "on", "large" }]
+// Usage: node check-contrast.mjs <text> <background> [--large | --ui]
+//        node check-contrast.mjs --pairs pairs.json     [{ "name", "text", "on", "large", "ui" }]
+// --large: text from 24px, or 18.66px bold. --ui: field borders, icons, focus rings. Both need 3:1.
+// A pair that fails prints the nearest lightness that passes, with the same hue.
 import { readFileSync } from "node:fs";
 
 const clamp = (value) => Math.min(1, Math.max(0, value));
@@ -57,22 +59,49 @@ export function contrast(text, background) {
   return { ratio: (light + 0.05) / (dark + 0.05), clipped: front.clipped || back.clipped };
 }
 
+// Keeps hue and chroma, and moves only the lightness, until the pair passes.
+function nearestPass(text, on, needed) {
+  const { rgb, alpha } = parseColor(text);
+  if (alpha < 1) return null;
+  const [r, g, b] = rgb.map(toLinear);
+  const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
+  const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
+  const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+  const L = 0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s;
+  const A = 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s;
+  const B = 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s;
+  const chroma = Math.hypot(A, B).toFixed(3);
+  const hue = (((Math.atan2(B, A) * 180) / Math.PI + 360) % 360).toFixed(1);
+  for (let step = 1; step <= 200; step++) {
+    for (const next of [L - step * 0.005, L + step * 0.005]) {
+      if (next < 0 || next > 1) continue;
+      const color = `oklch(${next.toFixed(3)} ${chroma} ${hue})`;
+      if (contrast(color, on).ratio >= needed) return color;
+    }
+  }
+  return null;
+}
+
 function main(args) {
   const file = args.includes("--pairs") ? args[args.indexOf("--pairs") + 1] : null;
   const [text, on] = args.filter((a) => !a.startsWith("--"));
-  if (!file && !on) throw new Error('Usage: check-contrast.mjs "<text>" "<background>" [--large] | --pairs <file.json>');
-  const pairs = file ? JSON.parse(readFileSync(file, "utf8")) : [{ text, on, large: args.includes("--large") }];
+  if (!file && !on) throw new Error('Usage: check-contrast.mjs "<text>" "<background>" [--large | --ui] | --pairs <file.json>');
+  const pairs = file ? JSON.parse(readFileSync(file, "utf8")) : [{ text, on, large: args.includes("--large"), ui: args.includes("--ui") }];
 
   let failed = 0;
   for (const pair of pairs) {
     const { ratio, clipped } = contrast(pair.text, pair.on);
-    const needed = pair.large ? 3 : 4.5;
+    const needed = pair.large || pair.ui ? 3 : 4.5;
     const passes = ratio >= needed;
     if (!passes) failed++;
     // Cut, do not round: 4.499 must not read as 4.50.
     const shown = (Math.floor(ratio * 100) / 100).toFixed(2);
     const label = pair.name ?? `${pair.text} on ${pair.on}`;
     console.log(`${passes ? "PASS" : "FAIL"} ${shown}:1 (needs ${needed}) ${label}${clipped ? "  [outside sRGB, clipped]" : ""}`);
+    if (!passes) {
+      const nearest = nearestPass(pair.text, pair.on, needed);
+      console.log(nearest ? `     nearest that passes: ${nearest}` : "     no lightness of this color passes here. Change the background.");
+    }
   }
   return failed ? 1 : 0;
 }

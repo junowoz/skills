@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: slow-workflow
+expected_outcome: |
+  A faster workflow with the same protection and a required check that cannot pass by being skipped.
+context:
+  scaffold_script: place-files.sh

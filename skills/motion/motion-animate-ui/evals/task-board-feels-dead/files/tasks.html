@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tasks</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/24px system-ui, sans-serif; color: #1c1c1a; background: #f6f5f2; }
+  header { display: flex; justify-content: space-between; align-items: center; height: 64px; padding: 0 24px; background: #fff; border-bottom: 1px solid #dddbd4; }
+  h1 { font-size: 16px; margin: 0; }
+  main { max-width: 640px; margin: 32px auto; padding: 0 16px; }
+  button, input { font: inherit; min-height: 44px; border-radius: 8px; border: 1px solid #8a877d; background: #fff; padding: 0 16px; color: inherit; }
+  button { cursor: pointer; }
+  button:hover { background: #efede7; }
+  :focus-visible { outline: 2px solid #1f5fbf; outline-offset: 2px; }
+  form { display: flex; gap: 8px; margin-bottom: 24px; }
+  form input { flex: 1; min-width: 0; }
+  ul { list-style: none; margin: 0; padding: 0; background: #fff; border: 1px solid #dddbd4; border-radius: 12px; overflow: hidden; }
+  li { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 8px 8px 8px 16px; border-bottom: 1px solid #dddbd4; }
+  li:last-child { border-bottom: 0; }
+  .account { position: relative; }
+  .menu { display: none; position: absolute; right: 0; top: 52px; width: 200px; padding: 8px; background: #fff; border: 1px solid #dddbd4; border-radius: 12px; box-shadow: 0 8px 24px rgb(0 0 0 / .12); z-index: 2; }
+  .menu.open { display: block; }
+  .menu button { display: block; width: 100%; border: 0; text-align: left; }
+  .palette { display: none; position: fixed; inset: 0; background: rgb(0 0 0 / .3); z-index: 5; }
+  .palette.open { display: block; }
+  .palette div { width: min(480px, calc(100% - 32px)); margin: 96px auto; padding: 8px; background: #fff; border-radius: 12px; }
+  .palette input { width: 100%; }
+  .palette button { display: block; width: 100%; border: 0; text-align: left; }
+  .toast { display: none; position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); padding: 8px 8px 8px 16px; background: #1c1c1a; color: #fff; border-radius: 12px; }
+  .toast.open { display: flex; gap: 16px; align-items: center; }
+  .toast button { background: transparent; color: #fff; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Tasks</h1>
+  <div class="account">
+    <button id="account" aria-expanded="false" aria-controls="menu">Account</button>
+    <div class="menu" id="menu"><button>Settings</button><button>Billing</button><button>Sign out</button></div>
+  </div>
+</header>
+<main>
+  <form id="add"><input id="title" aria-label="New task" placeholder="New task"><button>Add</button></form>
+  <ul id="list"></ul>
+</main>
+<div class="palette" id="palette" role="dialog" aria-label="Command menu"><div><input id="search" aria-label="Search commands"><button data-c="add">New task</button><button data-c="clear">Delete first task</button><button data-c="menu">Open account menu</button></div></div>
+<div class="toast" id="toast" role="status"><span>Task deleted</span><button id="undo">Undo</button></div>
+<script>
+  const $ = (id) => document.getElementById(id);
+  let tasks = ["Send the invoice for May", "Book the room for Thursday", "Reply to the supplier", "Renew the domain", "Review the price list"].map((text, id) => ({ id, text }));
+  let next = tasks.length, removed = null, timer;
+  function render() {
+    $("list").innerHTML = "";
+    for (const t of tasks) {
+      const li = document.createElement("li");
+      const span = document.createElement("span"); span.textContent = t.text;
+      const b = document.createElement("button"); b.textContent = "Delete"; b.setAttribute("aria-label", "Delete " + t.text);
+      b.onclick = () => remove(t.id);
+      li.append(span, b); $("list").append(li);
+    }
+  }
+  function remove(id) {
+    const at = tasks.findIndex((t) => t.id === id);
+    removed = { at, task: tasks[at] };
+    tasks.splice(at, 1); render();
+    $("toast").classList.add("open");
+    clearTimeout(timer); timer = setTimeout(() => $("toast").classList.remove("open"), 5000);
+  }
+  $("undo").onclick = () => { if (removed) tasks.splice(removed.at, 0, removed.task); removed = null; render(); $("toast").classList.remove("open"); };
+  $("add").onsubmit = (e) => { e.preventDefault(); const v = $("title").value.trim(); if (!v) return; tasks.unshift({ id: next++, text: v }); $("title").value = ""; render(); };
+  const toggle = (open) => { $("menu").classList.toggle("open", open); $("account").setAttribute("aria-expanded", $("menu").classList.contains("open")); };
+  $("account").onclick = () => toggle();
+  const palette = (open) => { $("palette").classList.toggle("open", open); if (open) { $("search").value = ""; $("search").focus(); } };
+  addEventListener("keydown", (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key === "k") { e.preventDefault(); palette(!$("palette").classList.contains("open")); }
+    if (e.key === "Escape") { palette(false); toggle(false); }
+  });
+  $("palette").onclick = (e) => {
+    const c = e.target.dataset.c; if (!c && e.target !== $("palette")) return;
+    palette(false);
+    if (c === "add") $("title").focus();
+    if (c === "clear" && tasks[0]) remove(tasks[0].id);
+    if (c === "menu") toggle(true);
+  };
+  render();
+</script>
+</body>
+</html>

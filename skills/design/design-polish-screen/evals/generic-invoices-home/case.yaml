@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: generic-invoices-home
+expected_outcome: |
+  The screen leads with the overdue invoices and one main action, loses decoration and invented proof, and keeps every real figure and working control.
+context:
+  scaffold_script: place-files.sh

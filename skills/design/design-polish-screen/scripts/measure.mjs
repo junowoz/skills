@@ -4,7 +4,7 @@
 //   node measure.mjs snippet targets         page-side code: lists interactive elements under 44 and 24 px
 //   node measure.mjs snippet overflow        page-side code: reports sideways overflow at the current width
 //   node measure.mjs snippet type            page-side code: counts font sizes, weights and families in use
-// Paste a snippet into the browser console (or javascript_tool) at each test width.
+// Give a snippet to page.evaluate (Playwright), or paste it into the browser console, at each test width.
 import { pathToFileURL } from 'node:url';
 
 export function parseHex(h) {
@@ -26,11 +26,11 @@ export function contrast(fg, bg) {
 
 export const SNIPPETS = {
   targets: `(() => {
-  const sel = 'a[href],button,input:not([type=hidden]),select,textarea,summary,[role=button],[role=link],[role=menuitem],[role=tab],[role=checkbox],[role=switch],[tabindex]:not([tabindex="-1"])';
+  const sel = 'a[href],button,input:not([type=hidden]),select,textarea,summary,[role=button],[role=link],[role=menuitem],[role=tab],[role=checkbox],[role=switch],[onclick],[tabindex]:not([tabindex="-1"])';
   const out = [];
   for (const el of document.querySelectorAll(sel)) {
     const r = el.getBoundingClientRect();
-    if (!r.width || !r.height) continue;
+    if (r.width <= 2 || r.height <= 2) continue; // absent, or only for screen readers
     const w = Math.round(r.width), h = Math.round(r.height);
     if (w < 44 || h < 44) out.push({ level: (w < 24 || h < 24) ? 'below 24 (fail)' : 'below 44', w, h, name: (el.getAttribute('aria-label') || el.textContent || el.tagName).trim().slice(0, 30), el });
   }
@@ -40,9 +40,10 @@ export const SNIPPETS = {
   overflow: `(() => {
   const vw = document.documentElement.clientWidth;
   const page = document.documentElement.scrollWidth > vw;
+  const onlyForReaders = (el) => { for (let p = el; p && p !== document.body; p = p.parentElement) { const r = p.getBoundingClientRect(); if (r.width <= 2 && r.height <= 2) return true; } return false; };
   const wide = [...document.querySelectorAll('body *')].filter((el) => {
     const r = el.getBoundingClientRect();
-    return r.width && (r.right > vw + 1 || r.left < -1);
+    return r.width && !onlyForReaders(el) && (r.right > vw + 1 || r.left < -1);
   }).slice(0, 15).map((el) => ({ tag: el.tagName.toLowerCase(), cls: String(el.className).slice(0, 40), right: Math.round(el.getBoundingClientRect().right) }));
   console.table(wide);
   return { width: vw, pageScrollsSideways: page, elementsPastEdge: wide.length };
@@ -52,6 +53,7 @@ export const SNIPPETS = {
   for (const el of document.querySelectorAll('body *')) {
     if (![...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())) continue;
     const s = getComputedStyle(el);
+    if (/^(SCRIPT|STYLE|NOSCRIPT|TEMPLATE)$/.test(el.tagName) || !el.getClientRects().length || s.visibility === 'hidden') continue;
     size[s.fontSize] = (size[s.fontSize] || 0) + 1;
     weight[s.fontWeight] = (weight[s.fontWeight] || 0) + 1;
     const f = s.fontFamily.split(',')[0].trim();

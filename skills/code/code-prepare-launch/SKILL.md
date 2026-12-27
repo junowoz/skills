@@ -28,7 +28,9 @@ Out of scope:       what must not be touched
 Owner supplies:     keys, accounts and choices that stay with the owner
 ```
 
-A platform the project does not have is out of scope. *Why:* this skill lists many areas, and an agent that treats the list as a wish list builds a mobile app nobody asked for. Write "not applicable" in the report.
+A platform the project does not have is out of scope. *Why:* this skill lists many areas, and an agent that treats the list as a wish list builds a mobile app nobody asked for. Write "not applicable" in the report. Something the main job cannot work without is in scope even if nobody listed it, such as the date on a booking or a message to the owner when one arrives. Add the smallest version and say so.
+
+For a small project (one server, a few pages) do this in one pass: run the main flow, fix what loses data, money or access, then sections 6 and 8. *Why:* the full table on ten files costs more than the project.
 
 ## 1. Rules of the pass
 
@@ -59,6 +61,7 @@ When you delegate, give the goal, the files owned, what not to touch, how to ver
 
 ## 3. Pending work
 
+0. With no git repository, copy the folder before you change it, and say that there is no history to go back to.
 1. List every open pull request and remote branch, with owner, age and size.
 2. Merge it, finish and merge it, or close it with a written reason. In a conflict, the newer **intent** wins, not the newer date: a late rebase of an old idea looks new.
 3. Work that belongs to someone else is closed or merged only with their word or the owner's.
@@ -80,7 +83,8 @@ Work through `references/checklists.md`: architecture, dependencies, bugs, tests
 
 ## 6. Handoff
 
-- A commented example environment file with made-up values.
+- A commented example environment file with made-up values. The program refuses to start with an example password or key. *Why:* someone always deploys the example.
+- Where the data lives, whether it survives a new deploy, and how it is backed up and restored.
 - A table of variables: name, service, where to get it, where to set it, secret or not.
 - The ordered list of what only the owner can do: create accounts, verify domains, sign agreements, add production keys, press publish. Agreements and payments are always a person's step.
 - Choices that change without code (model name, switches) are configuration, in the same table.
