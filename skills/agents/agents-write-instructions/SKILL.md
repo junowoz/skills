@@ -26,7 +26,7 @@ Ask: if the agent gets this wrong once, can I undo it?
 - Bad: `NEVER force push!!!` in a file, and nothing else.
 - Good: a deny rule for `git push --force*`, and "Force push is blocked because two people share these branches."
 
-Deny rules match command text, so list each spelling. Cloud sessions may not load a repository's hooks, so let CI repeat the check. Setup: `references/verification.md`.
+Deny rules match command text, so list each spelling. Cloud sessions may not load a repository's hooks, so let CI repeat the check. If only the file was asked for, write the file and propose the deny rule at the end, because settings change what the person's agent may do. Setup: `references/verification.md`.
 
 ## 2. Keep the file small
 
@@ -39,11 +39,17 @@ Deny rules match command text, so list each spelling. Cloud sessions may not loa
 - Bad: "Do not edit `schema.ts`."
 - Good: "Do not edit `schema.ts`: it is generated from `schema.prisma`, so changes are lost on the next build."
 
-Run `node scripts/check-instructions.mjs AGENTS.md`, then follow `references/pruning.md`.
+**Check it against the project.** Run every command the file names, and compare its facts with the manifest and the folders. *Why:* a wrong command costs each session a failed attempt.
+- Bad: "Run `npm test`" kept in a project with a `pnpm-lock.yaml`.
+- Good: the command that you ran and saw pass. If it fails, say so to the owner and do not document it as working.
+
+**Look for two rules that disagree**, such as "always add tests" and "never touch `test/`". Ask which wins, or keep the one the code follows and say so.
+
+Run `node scripts/check-instructions.mjs AGENTS.md`, then follow `references/pruning.md`. The script does not see contradictions or stale facts.
 
 ## 3. One file for every agent
 
-Write `AGENTS.md`, which Codex, Gemini CLI (when configured) and others read. Claude Code reads it when the project has no `CLAUDE.md` (version 2.1.277 or later); where a `CLAUDE.md` exists, put `@AGENTS.md` inside it. *Why:* two copies drift, and each agent then follows a different project. Put a rule for only part of the code in a file inside that folder.
+Write `AGENTS.md`, which Codex, Gemini CLI (when configured) and others read. Claude Code reads it when the project has no `CLAUDE.md` (version 2.1.277 or later); where a `CLAUDE.md` exists, put `@AGENTS.md` inside it. A project with only a `CLAUDE.md` and one agent can stay that way: propose the move and do not make it during a cleanup. *Why:* two copies drift, and each agent then follows a different project. Put a rule for only part of the code in a file inside that folder.
 
 ## 4. Write the task prompt
 

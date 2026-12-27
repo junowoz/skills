@@ -2,7 +2,7 @@
 
 Search patterns, then the checklist for the read that follows. A hit is a lead. Read it in context and check the do-not-flag list in `SKILL.md` before you change anything.
 
-Start with the script, which covers the highest-confidence text tells with few false positives:
+`scripts/` is inside this skill's folder. Start with the script, which covers the highest-confidence text tells with few false positives:
 
 ```bash
 node scripts/scan.mjs docs apps/site/src          # report, exit 0
@@ -33,7 +33,7 @@ rg -n -i "${X[@]}" "\blet'?s (dive|delve|unpack|break|explore)\b|\bimagine a wor
 rg -n -i "${X[@]}" "\b(as an ai|i hope this helps|great question|happy to help)\b" .
 
 # Vocabulary clusters (medium confidence: read every hit, many are literal)
-rg -i -o --no-filename --no-line-number "${X[@]}" "\b(delve|tapestry|testament|pivotal|vibrant|intricate|underscore|showcas\w*|foster\w*|leverag\w*|multifaceted|holistic|seamless\w*|effortless\w*|supercharg\w*|empower\w*|elevate|streamline\w*|cutting-edge|game-?chang\w*)\b" . | tr A-Z a-z | sort | uniq -c | sort -rn
+rg -i -o --no-filename --no-line-number "${X[@]}" "\b(delve|tapestry|testament|pivotal|vibrant|intricate|underscore|showcas\w*|foster\w*|leverag\w*|multifaceted|holistic|seamless\w*|effortless\w*|supercharg\w*|empower\w*|robust|blazing\w*|stunning|elevate|streamline\w*|cutting-edge|game-?chang\w*)\b" . | tr A-Z a-z | sort | uniq -c | sort -rn
 rg -n -i "${X[@]}" "\b(quietly|genuinely|truly|fundamentally|deeply|at its core)\b" .
 
 # Unnamed authority and fake precision
@@ -50,7 +50,7 @@ rg -c "${X[@]}" --type md "—" .                                           # em
 git log -50 --format='%h %s' | rg -i "(introduc|comprehensive|enhance|streamline|robust|[\x{1F300}-\x{1FAFF}])"
 ```
 
-For dashes, compare the count to the word count (`wc -w`). More than about one per 300 words in prose is a finding; a single dash never is.
+For dashes, compare the count to the word count (`wc -w`). More than about one per 300 words in prose is a finding; a single dash never is. The script speaks only above two per 300, to stay quiet on doubtful cases.
 
 ## Review checklist
 

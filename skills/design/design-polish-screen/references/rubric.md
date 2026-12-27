@@ -1,6 +1,6 @@
 # Rubric
 
-Score each area 0 to 3 from evidence you measured or saw. Do not score what you did not check: mark it `Not verified` and score it 0 until it is checked.
+Score each area 0 to 3 from evidence you measured or saw. Do not score what you did not check: mark it `Not verified` and score it 0 until it is checked. An area that this screen does not have (loading states on a static page) is left out, and the total and the threshold shrink in proportion.
 
 | Score | Meaning |
 |-------|---------|
@@ -13,16 +13,16 @@ Score each area 0 to 3 from evidence you measured or saw. Do not score what you 
 
 | # | Area | A 3 means |
 |---|------|-----------|
-| 1 | Job and priorities | The first glance shows the job. One primary action. All states exist (empty, loading, error, partial, full) |
+| 1 | Job and priorities | The first glance shows the job. One primary action. All states that the screen can reach exist (empty, loading, error, partial, full) |
 | 2 | Frame and grid | Every edge is on the grid or a written optical fix. Same-height rows are equal. Measured at 3 widths, difference 0 px |
 | 3 | Hierarchy and type | Reads in the priority order when blurred. At most 4 sizes and 3 weights. No off-scale value |
 | 4 | Spacing and surfaces | All gaps on scale, groups clearly closer inside than between, one container level, tokens for radius and shadow |
 | 5 | Colour and contrast | Every pair measured in each theme and passing. Colour never the only signal. No literals outside tokens |
 | 6 | Controls and states | All states present, visible focus, correct names, keyboard path works, hit areas meet the floor, destructive actions safe |
-| 7 | Data and numbers | All figures through `Intl`, columns aligned and tabular, missing values handled, units clear |
+| 7 | Data and numbers | All figures written the same way (through `Intl` where they are computed, in the markup on a static page), columns aligned and tabular, missing values handled, units clear |
 | 8 | Words | Verb buttons, errors with a fix, empty states with a next action, one term per thing, no vague strings |
 | 9 | Motion | Only where it explains, named properties, correct durations, reduced motion handled, nothing animates high-frequency actions |
-| 10 | Phone | No sideways scroll at 320 and 200 percent zoom, 44 px targets, 16 px fields, safe areas, tested by touch |
+| 10 | Phone | No sideways scroll at 320 and 200 percent zoom, 44 px targets, 16 px fields, safe areas, tested on a real phone. Touch emulation with every check passing is a 2 |
 | 11 | Worst-case data | The fixture ran in every state and width, nothing breaks, truncation always has a way back |
 
 Area 12 (the fresh-agent critique) is the process that produces and checks these scores, so it has no score of its own.
@@ -47,7 +47,7 @@ If the threshold is missed after round 2, report "not yet", list the open items,
 - Meaning carried by colour alone.
 - Content or a control clipped, overlapped or unreachable at 320 px width or 200 percent zoom.
 - Motion that ignores reduced motion, or a state change shown only by motion.
-- A destructive or irreversible action with no confirmation or undo.
+- A destructive or irreversible action with no confirmation or undo. Sending something to another person counts.
 - An error with no way to recover.
 - Truncated content with no way to read the full value.
 - A browser `alert`, `confirm` or `prompt`.

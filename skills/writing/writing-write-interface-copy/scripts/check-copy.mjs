@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Finds weak interface text in components and locale files (English rules). It suggests; a person decides.
-// Usage: node check-copy.mjs <folder|file> [--json]     Exit 1 when there is an error.
+// Usage: node check-copy.mjs <folder|file> [--json]     Exit 1 on an error, 2 when nothing was checked.
+// A .json, .js or .ts file with text in it is read when it is named directly, or when its name says it holds strings.
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { extname, join } from "node:path";
 
@@ -12,7 +13,9 @@ if (!target) {
 }
 
 const MARKUP = new Set([".html", ".jsx", ".tsx", ".vue", ".svelte", ".astro"]);
+const CODE = new Set([".js", ".mjs", ".ts"]);
 const SKIP = new Set(["node_modules", "dist", "build", "coverage"]);
+const NAMED_FOR_TEXT = /(^|[\\/])((locales?|messages|i18n|lang|strings|translations|copy)[\\/.]|en([-_]\w+)?\.)/i;
 
 function* files(path) {
   if (!statSync(path).isDirectory()) return yield path;
@@ -44,13 +47,28 @@ function* localeStrings(source) {
   for (const m of source.matchAll(/:\s*"((?:[^"\\]|\\.)*)"/g)) yield { text: m[1], index: m.index };
 }
 
+// Quoted text in code. Comments and import paths are not text that people read.
+function* codeStrings(source) {
+  const code = source
+    .replace(/\/\*[\s\S]*?\*\/|(?<=^|\s)\/\/.*$/gm, (c) => c.replace(/[^\n]/g, " "))
+    .replace(/\b(?:from|import|require\()\s*(["']).*?\1/g, (c) => " ".repeat(c.length));
+  for (const m of code.matchAll(/(["'`])((?:(?!\1)[^\\\n]|\\.)*)\1/g)) yield { text: m[2], index: m.index };
+}
+
 const findings = [];
+const named = statSync(target).isFile();
+let checked = 0;
 for (const file of files(target)) {
   const ext = extname(file);
-  const isLocale = ext === ".json" && /(locales?|messages|i18n|lang)[\\/]|[\\/]en([-_]\w+)?\.json$/i.test(file);
-  if (!MARKUP.has(ext) && !isLocale) continue;
+  const holdsText = named || NAMED_FOR_TEXT.test(file);
+  const read = MARKUP.has(ext) ? markupStrings
+    : ext === ".json" && holdsText ? localeStrings
+    : CODE.has(ext) && holdsText ? codeStrings
+    : null;
+  if (!read) continue;
+  checked++;
   const source = readFileSync(file, "utf8");
-  for (const { text, index } of isLocale ? localeStrings(source) : markupStrings(source)) {
+  for (const { text, index } of read(source)) {
     const clean = text.replace(/\s+/g, " ").trim();
     for (const [level, rule, pattern, message] of RULES) {
       if (pattern.test(clean)) findings.push({ level, rule, file, line: source.slice(0, index).split("\n").length, text: clean.slice(0, 80), message });
@@ -62,6 +80,11 @@ if (args.includes("--json")) console.log(JSON.stringify(findings, null, 2));
 else {
   for (const f of findings) console.log(`${f.level.toUpperCase().padEnd(5)} ${f.file}:${f.line} [${f.rule}] "${f.text}" ${f.message}`);
   const errors = findings.filter((f) => f.level === "error").length;
-  console.log(`\n${errors} error(s), ${findings.length - errors} suggestion(s).`);
+  console.log(`\n${errors} error(s), ${findings.length - errors} suggestion(s) in ${checked} file(s).`);
+}
+// "0 errors" in 0 files would read as a pass.
+if (!checked) {
+  console.error(`No file with interface text was found in ${target}. Name the file that holds the text.`);
+  process.exit(2);
 }
 process.exit(findings.some((f) => f.level === "error") ? 1 : 0);

@@ -33,11 +33,11 @@ The project's own language guide wins over this skill.
 
 Work in this order. Substance first, surface second.
 
-1. **List the claims.** Write down every fact the text asserts: who, what, when, how many, and the source. Mark a claim with no source in the input as `unsupported`. Do not reword an unsupported claim to make it sound safer; flag it.
+1. **List the claims.** Write down every fact the text asserts: who, what, when, how many, and the source. Mark a claim with no source in the input as `unsupported`, and one that the input denies as `contradicted`. Do not reword either to make it sound safer. Take it out of the text and list it in the report, because a reader of the text cannot see your flag.
 2. **Note the voice.** Person (I, we, you), register, sentence length, and the nouns and verbs the product already uses. For UI strings, list the words the product already uses for each thing. Keep odd, specific details the writer chose.
 3. **Scan.** Run `node scripts/scan.mjs <paths>` for the high-confidence tells, then read with the catalog in [references/text-tells.md](references/text-tells.md). Read the first and last sentence of each paragraph: openers that repeat the heading and closers that repeat the paragraph are the most common padding.
 4. **Rewrite from the claims, not from the sentences.** Swapping words inside a "not X, but Y" sentence gives you another tell. Write each claim as the simplest true sentence, in the writer's voice.
-5. **Never add a fact.** No new numbers, dates, names, quotes, praise or outcomes. If the text needs a fact you do not have, leave a visible gap such as `[photo of the gutter missing]` and list it.
+5. **Never add a fact.** No new numbers, dates, names, quotes, praise or outcomes. A fact from the notes that came with the draft is not new: use it when the reader needs it. If the text needs a fact you do not have, leave a visible gap such as `[photo of the gutter missing]` and list it.
 6. **Diff the claim list.** Same facts, names, numbers and real hedges as before. A claim you removed or flagged goes in the report.
 7. **Check the rewrite for new tells.** Rewrites tend to add triads, dashes and a neat closing line. Remove them.
 
@@ -77,7 +77,7 @@ Report findings in one table, substance first, then surface. One row per root ca
 - `MEDIUM`: a cluster of tells that costs the reader time or trust, such as a padded opener and closer on every section.
 - `LOW`: a single surface tell.
 
-`Location` is `path:line`. After the table add three short lines: claims flagged `unsupported` (with what is missing), what you kept on purpose and why, and a verdict: `Fix substance`, `Fix surface` or `Clean`. If you edited the text, add the claim-list diff. Also give the counts before and after for each check, one before and after example per group, and the rules worth adding to the project's language document so the slop does not return. With nothing to report, write "No slop findings" and say what you checked.
+`Location` is `path:line`. After the table add three short lines: claims flagged `unsupported` (with what is missing), what you kept on purpose and why, and a verdict: `Fix substance`, `Fix surface` or `Clean`. If you edited the text, add the claim-list diff. Also give the counts before and after for each check, one before and after example per group, and the rules worth adding to the project's language document so the slop does not return. For a text of under about 300 words, give the new text, the claims you removed and the questions, and leave out the table: a report longer than the text is padding too. With nothing to report, write "No slop findings" and say what you checked.
 
 ## Do not flag
 
@@ -98,7 +98,7 @@ Report findings in one table, substance first, then surface. One row per root ca
 - [references/text-tells.md](references/text-tells.md): 46 tells, each with an example and the fix.
 - [references/detect.md](references/detect.md): search commands and the review checklist.
 - [examples/before-after.md](examples/before-after.md): a README intro, a client report and a pull request, before and after.
-- `scripts/scan.mjs`: `node scripts/scan.mjs [--strict] [--json] [--tests] <paths>` prints `file:line` for the high-confidence tells. It edits nothing and exits 0, or 1 with `--strict` when it finds something. Add `ai-tone-ignore` to a line to silence it.
+- `scripts/scan.mjs`: `node scripts/scan.mjs [--strict] [--json] [--tests] <paths>` prints `file:line` for the high-confidence tells. It reads fixed phrases only, so exclamation marks, title case, triads and vague words are yours to find. It edits nothing and exits 0, or 1 with `--strict` when it finds something. Add `ai-tone-ignore` to a line to silence it.
 
 ## Sources
 

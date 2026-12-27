@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: booking-site
+expected_outcome: |
+  The faults that lose or leak data are fixed and proven, in the scope the project has.
+context:
+  scaffold_script: place-files.sh

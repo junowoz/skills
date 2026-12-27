@@ -5,7 +5,7 @@
  *
  *   node test-screen.js scan <url> [<url> ...] [--out dir] [--widths 320,375,...]
  *                      [--net 3g|slow-3g|none] [--cpu 4] [--cookie name=value]
- *                      [--wait 800] [--sweep] [--json]
+ *                      [--wait 800] [--settle 45000] [--allow-status 500] [--sweep] [--json]
  *   node test-screen.js shot <url> --id 03 --name plans-overflow --phase before|after
  *                      [--width 375] [--height 812] [--touch] [--net 3g] [--full]
  *                      [--selector css] [--eval "js run before the capture"] [--out dir]
@@ -47,7 +47,7 @@ const opt = (name, fallback) => {
   const i = argv.indexOf(`--${name}`);
   return i === -1 ? fallback : argv[i + 1];
 };
-const VALUE_FLAGS = ["out", "widths", "net", "cpu", "cookie", "wait", "id", "name", "phase", "width", "height", "selector", "eval", "title"];
+const VALUE_FLAGS = ["out", "widths", "net", "cpu", "cookie", "wait", "id", "name", "phase", "width", "height", "selector", "eval", "title", "settle", "allow-status"];
 const positional = argv.filter((a, i) => !a.startsWith("--") && !(i > 0 && VALUE_FLAGS.includes(argv[i - 1].slice(2))));
 const out = path.resolve(opt("out", "screen-test"));
 const toUrl = (t) => (/^https?:|^file:/.test(t) ? t : "file://" + path.resolve(t));
@@ -141,6 +141,33 @@ function measure({ touch, width }) {
 
   const interactive = [...document.querySelectorAll('a[href], button, input:not([type=hidden]), select, textarea, [role=button], [role=tab], [role=switch], [role=checkbox], [role=radio], [tabindex]:not([tabindex="-1"])')].filter(onScreen);
   if (touch) {
+    // Controls that a :hover rule reveals. Rules inside "@media (hover: hover)" do not run on touch, but the control is still hidden.
+    const found = new Set();
+    const readRules = (rules) => {
+      for (const rule of rules) {
+        if (rule.selectorText?.includes(":hover") && ["display", "visibility", "opacity", "pointerEvents"].some((p) => rule.style[p])) {
+          let hidden = [];
+          try {
+            hidden = document.querySelectorAll(rule.selectorText.replace(/:hover/g, ""));
+          } catch {}
+          for (const el of hidden) {
+            const seen = (x) => { for (let p = x; p && p !== doc; p = p.parentElement) if (getComputedStyle(p).display === "none" || getComputedStyle(p).visibility === "hidden" || Number(getComputedStyle(p).opacity) === 0) return false; return true; };
+            const control = el.matches("a[href], button, [role=button]") ? el : el.querySelector("a[href], button, [role=button]");
+            if (control && !seen(control)) found.add(control);
+          }
+        }
+        if (rule.cssRules) readRules(rule.cssRules);
+      }
+    };
+    for (const sheet of document.styleSheets) {
+      try {
+        readRules(sheet.cssRules);
+      } catch {} // a stylesheet from another origin cannot be read
+    }
+    const hoverOnly = [...found];
+    const describe = (el) => (el.getAttribute("aria-label") || el.textContent || "").trim().slice(0, 32);
+    if (hoverOnly.length) issues.push({ check: "hover-only", what: `${hoverOnly[0].tagName.toLowerCase()} «${describe(hoverOnly[0])}»${hoverOnly.length > 1 ? ` and ${hoverOnly.length - 1} more` : ""}`, expected: "visible, or opened by a tap", measured: "hidden until :hover" });
+
     const small = [];
     // A small control may carry a larger hit area in an absolutely positioned ::before or ::after: count it.
     const hitArea = (el) => {
@@ -180,6 +207,25 @@ function measure({ touch, width }) {
     }
   }
 
+  const pen = document.createElement("canvas").getContext("2d");
+  for (const el of document.querySelectorAll("input[placeholder]")) {
+    if (!onScreen(el) || el.value) continue;
+    const s = getComputedStyle(el);
+    pen.font = s.font;
+    const room = el.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight);
+    const needs = Math.ceil(pen.measureText(el.placeholder).width);
+    if (needs > room + 1) issues.push({ check: "text-cut", what: `placeholder «${el.placeholder.slice(0, 32)}»`, expected: `<= ${Math.floor(room)}`, measured: needs });
+  }
+
+  // Values that are a fault of the code, not data. A whole word only, so a person called Null is reported once and dismissed.
+  const texts = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  while (texts.nextNode()) {
+    const el = texts.currentNode.parentElement;
+    if (/^(SCRIPT|STYLE|CODE|PRE|TEXTAREA|NOSCRIPT)$/.test(el.tagName) || !visible(el)) continue;
+    const raw = /(?<![\w.])(?:null|undefined|NaN|Invalid Date|\[object Object\])(?!\w)|\d\.\d{7,}/.exec(texts.currentNode.data);
+    if (raw) issues.push({ check: "raw-value", what: label(el), expected: "a real value, or words for a missing one", measured: raw[0] });
+  }
+
   for (const img of document.images) {
     if (!visible(img) || !img.complete) continue;
     if (img.naturalWidth === 0) issues.push({ check: "image-broken", what: label(img) + " " + (img.currentSrc || img.src).slice(-40), expected: "loads", measured: "0 px" });
@@ -206,6 +252,33 @@ function measure({ touch, width }) {
   };
 }
 
+// Runs in the page, scrolled to the end: does a fixed bar cover the last content? Returns the worst case.
+function measureEnd() {
+  const inBar = (el) => {
+    for (let p = el; p && p !== document.documentElement; p = p.parentElement) if (/fixed|sticky/.test(getComputedStyle(p).position)) return p;
+    return null;
+  };
+  const all = [...document.body.querySelectorAll("*")];
+  const bars = all.filter((el) => {
+    const r = el.getBoundingClientRect();
+    return getComputedStyle(el).position === "fixed" && getComputedStyle(el).visibility !== "hidden" && r.height > 0 && r.width >= innerWidth * 0.9 && r.height < innerHeight * 0.5 && r.bottom >= innerHeight - 1;
+  });
+  let worst = null;
+  for (const bar of bars) {
+    const top = bar.getBoundingClientRect().top;
+    for (const el of all) {
+      if (inBar(el) || el.contains(bar)) continue;
+      const s = getComputedStyle(el);
+      const ink = [...el.childNodes].some((n) => n.nodeType === 3 && n.data.trim()) || /^(IMG|BUTTON|INPUT|SELECT)$/.test(el.tagName) || parseFloat(s.borderBottomWidth) > 0;
+      const r = el.getBoundingClientRect();
+      if (!ink || r.height === 0 || s.visibility === "hidden") continue;
+      const over = Math.round(r.bottom - top);
+      if (over > 1 && (!worst || over > worst.over)) worst = { over, text: (el.innerText || el.tagName).trim().replace(/\s+/g, " ").slice(0, 32) };
+    }
+  }
+  return worst;
+}
+
 const VITALS_INIT = `
   window.__ft = { cls: 0, lcp: 0, shifts: [] };
   try {
@@ -217,7 +290,7 @@ const VITALS_INIT = `
 `;
 
 async function settle(page, wait) {
-  await page.waitForLoadState("networkidle", { timeout: 45000 }).catch(() => {});
+  await page.waitForLoadState("networkidle", { timeout: Number(opt("settle", "45000")) }).catch(() => {});
   await page.evaluate(() => document.fonts && document.fonts.ready).catch(() => {});
   await page.waitForTimeout(wait);
 }
@@ -229,6 +302,7 @@ async function scan() {
   const cpu = Number(opt("cpu", "4"));
   const wait = Number(opt("wait", "800"));
   const cookie = opt("cookie", null);
+  const allowed = opt("allow-status", "").split(",").map(Number); // failures caused on purpose, to see the error state
   fs.mkdirSync(out, { recursive: true });
   const browser = await loadChromium().launch();
   const all = [];
@@ -252,7 +326,7 @@ async function scan() {
         const reason = r.failure()?.errorText || "failed";
         if (reason !== "net::ERR_ABORTED") failed.push(`${reason} ${r.url().slice(0, 100)}`);
       });
-      page.on("response", (r) => r.status() >= 400 && failed.push(`${r.status()} ${r.url().slice(0, 100)}`));
+      page.on("response", (r) => r.status() >= 400 && !allowed.includes(r.status()) && failed.push(`${r.status()} ${r.url().slice(0, 100)}`));
       try {
         await page.goto(url, { waitUntil: "domcontentloaded", timeout: 45000 });
         await settle(page, wait);
@@ -260,6 +334,13 @@ async function scan() {
         for (const e of [...new Set(errors)].slice(0, 5)) m.issues.push({ check: "console-error", what: e, expected: "none", measured: "" });
         for (const f of [...new Set(failed)].slice(0, 5)) m.issues.push({ check: "request-failed", what: f, expected: "2xx/3xx", measured: "" });
         const file = path.join(out, `${name}-${width}${touch ? "-touch" : ""}.png`);
+        if (touch) {
+          await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+          await page.waitForTimeout(100);
+          const end = await page.evaluate(measureEnd);
+          if (end) m.issues.push({ check: "covered-end", what: `«${end.text}» under the bottom bar`, expected: "0 px covered at the end of the page", measured: `${end.over} px` });
+          await page.evaluate(() => window.scrollTo(0, 0));
+        }
         await page.screenshot({ path: file, fullPage: true });
         result.widths.push({ width, touch, ...m, screenshot: file });
       } catch (e) {
@@ -419,7 +500,10 @@ function report() {
     cards.push(`<section><h2>${id}. ${esc(note.screen)} <small>${esc(note.condition)}</small></h2><p><b>Problem:</b> ${esc(note.problem)}</p><p><b>Fix:</b> ${esc(note.fix)}</p>
 <div class="pair"><figure>${before ? `<img src="${data(before)}" alt="before">` : "<p>missing</p>"}<figcaption>Before</figcaption></figure><figure>${after ? `<img src="${data(after)}" alt="after">` : "<p>missing</p>"}<figcaption>After</figcaption></figure></div></section>`);
   }
-  const md = `# ${title}\n\n${ids.length} fix(es).\n\n| # | Screen | Condition | Problem | Fix | Files | Screenshots |\n| --- | --- | --- | --- | --- | --- | --- |\n${rows.join("\n")}\n`;
+  const scanFile = path.join(out, "scan.json");
+  const slow = (fs.existsSync(scanFile) ? JSON.parse(fs.readFileSync(scanFile, "utf8")) : []).filter((r) => r.field);
+  const speed = slow.length ? `\n## Slow connection, last scan\n\n| Page | Network | Load | LCP | CLS | Weight |\n| --- | --- | --- | --- | --- | --- |\n${slow.map((r) => `| ${r.url} | ${r.field.net}, CPU x${r.field.cpu} | ${r.field.loadMs} ms | ${r.field.lcp ? r.field.lcp + " ms" : "not reported"} | ${r.field.cls} | ${r.field.kilobytes} KB |`).join("\n")}\n` : "";
+  const md = `# ${title}\n\n${ids.length} fix(es).\n\n| # | Screen | Condition | Problem | Fix | Files | Screenshots |\n| --- | --- | --- | --- | --- | --- | --- |\n${rows.join("\n")}\n${speed}`;
   fs.writeFileSync(path.join(out, "summary.md"), md);
   const html = `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title>
 <style>body{font:15px/1.5 system-ui,sans-serif;margin:0;padding:24px 16px;background:#f4f5f7;color:#16181d}main{max-width:1100px;margin:auto}section{background:#fff;border-radius:12px;padding:16px;margin:0 0 16px}h1{font-size:22px}h2{font-size:16px;margin:0 0 8px}small{font-weight:400;color:#5b6170}p{margin:4px 0}.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}figure{margin:0}img{max-width:100%;max-height:720px;border:1px solid #d9dce3;border-radius:8px;display:block}figcaption{font-size:13px;color:#5b6170;margin-top:4px}@media(max-width:640px){.pair{grid-template-columns:1fr}}@media(prefers-color-scheme:dark){body{background:#111318;color:#eceef2}section{background:#1b1e25}img{border-color:#2c313c}small,figcaption{color:#9aa1b0}}</style>

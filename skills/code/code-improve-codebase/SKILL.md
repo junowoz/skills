@@ -15,6 +15,7 @@ Two ways to use it:
 | The person wants | Do | Edits code? |
 |---|---|---|
 | To know what to improve | Steps 1 to 4 | No. Only plan files |
+| "Tell me, then do the first one" | Steps 1 to 3, a short plan, then the first finding with a test that fails before it | Yes, only that one |
 | The structure untangled | Steps 1 and 2, then [references/untangle.md](references/untangle.md) | Yes, on a branch, in small commits |
 
 ## 1. Learn the project
@@ -22,7 +23,7 @@ Two ways to use it:
 Read the instructions for agents, the README, the decisions folder, the CI file and the recent history. Write down:
 
 - the exact commands to build, test, lint and check types, and whether they pass **now**,
-- which parts change most (`git log --since="6 months ago" --name-only --format= | sort | uniq -c | sort -rn | head -30`),
+- which parts change most (`git log --since="6 months ago" --name-only --format= | sort | uniq -c | sort -rn | head -30`). With no git history, go by size and by what handles money, access and deletion,
 - decisions already taken. *Why:* a trade-off someone chose and wrote down is not a finding.
 
 If nothing can verify a change, that is the first finding: every other plan depends on it.

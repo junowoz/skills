@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Cheap static checks for motion code. No dependencies, no network.
-// Usage: node check-motion.mjs <folder> [--json] [--max-ms 300]
+// Usage: node check-motion.mjs <folder or file> [--json] [--max-ms 300]
 // Exit code 1 when an error is found. Warnings do not fail.
 import { existsSync, lstatSync, readdirSync, readFileSync } from "node:fs";
 import { join, extname } from "node:path";
@@ -10,21 +10,21 @@ const asJson = process.argv.includes("--json");
 const maxAt = process.argv.indexOf("--max-ms");
 const maxMs = maxAt === -1 ? 300 : Number(process.argv[maxAt + 1]);
 if (!root || !(maxMs > 0)) {
-  console.error("Usage: node check-motion.mjs <folder> [--json] [--max-ms 300]");
+  console.error("Usage: node check-motion.mjs <folder or file> [--json] [--max-ms 300]");
   process.exit(2);
 }
-if (!existsSync(root) || !lstatSync(root).isDirectory()) {
-  console.error(`Folder not found or not a folder: ${root}`);
+if (!existsSync(root)) {
+  console.error(`Not found: ${root}`);
   process.exit(2);
 }
 
 const EXT = new Set([".css", ".ts", ".tsx", ".js", ".jsx", ".mjs", ".html", ".vue", ".svelte"]);
 const SKIP = new Set(["node_modules", ".git", "dist", "build", ".next", ".turbo", "coverage"]);
-const LAYOUT_PROPS = /\b(width|height|top|left|right|bottom|margin(?:-[a-z]+)?|padding(?:-[a-z]+)?)\b/;
+const LAYOUT_PROPS = /\b(width|height|top|left|right|bottom|margin(?:-[a-z]+)?|padding(?:-[a-z]+)?|grid-template-(?:rows|columns))\b/;
 
 function* walk(dir) {
   for (const name of readdirSync(dir)) {
-    if (SKIP.has(name)) continue;
+    if (SKIP.has(name) || name.startsWith(".")) continue; // hidden folders hold tools, not the product
     const p = join(dir, name);
     const s = lstatSync(p); // lstat: never follow symlinks, so loops cannot happen
     if (s.isSymbolicLink()) continue;
@@ -39,8 +39,12 @@ const add = (level, file, line, rule, msg) => findings.push({ level, file, line,
 let animationFiles = 0;
 let reducedMotionSeen = false;
 
-for (const file of walk(root)) {
-  const text = readFileSync(file, "utf8");
+// A transition is often written over several lines. Put it on its first line, so the line checks see all of it.
+const joinDeclarations = (text) =>
+  text.replace(/\b(?:transition|animation)(?:-property|-duration)?\s*:\s*[^;{}"'`]*?\n[^;{}"'`]*(?=[;}])/g, (m) => m.replace(/\s*\n\s*/g, " ") + "\n".repeat(m.split("\n").length - 1));
+
+for (const file of lstatSync(root).isDirectory() ? walk(root) : [root]) {
+  const text = joinDeclarations(readFileSync(file, "utf8"));
   const lines = text.split("\n");
 
   const animates =
@@ -125,7 +129,8 @@ for (const file of walk(root)) {
     }
 
     // durations over the interface ceiling
-    if (/\b(transition|animation)(-duration)?\s*:/.test(line) && !/infinite/.test(line)) {
+    const timeToken = /--[\w-]*(time|duration|motion|speed)[\w-]*\s*:/i.test(line);
+    if ((timeToken || /\b(transition|animation)(-duration)?\s*:/.test(line)) && !/infinite/.test(line)) {
       for (const d of line.matchAll(/(?<![\w.])(\d*\.?\d+)(ms|s)\b/g)) {
         const ms = d[2] === "s" ? parseFloat(d[1]) * 1000 : parseFloat(d[1]);
         if (ms > maxMs) {

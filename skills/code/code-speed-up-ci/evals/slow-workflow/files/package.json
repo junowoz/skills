@@ -1,0 +1,1 @@
+{ "name": "app", "scripts": { "lint": "eslint .", "types": "tsc --noEmit", "test": "vitest run", "build": "vite build", "e2e": "playwright test", "check:migrations": "node scripts/check-migrations.js", "deploy": "node scripts/deploy.js" } }

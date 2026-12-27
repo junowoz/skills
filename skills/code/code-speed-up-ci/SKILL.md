@@ -8,7 +8,7 @@ metadata:
 
 # Speed up CI
 
-Target: a change gets its result in **under 1 minute at the median and under 2 at p95**. *Why a minute:* past that, people switch task and come back much later, so the real cost of a 6-minute check is far more than 6 minutes.
+Target: a change gets its result in **under 1 minute at the median and under 2 at p95**. *Why a minute:* past that, people switch task and come back much later, so the real cost of a 6-minute check is far more than 6 minutes. If a project cannot get there (an iOS build, a long end-to-end run), give the lowest number that is honest and what sets that floor.
 
 ## Three rules that outrank speed
 
@@ -16,12 +16,14 @@ Target: a change gets its result in **under 1 minute at the median and under 2 a
 2. **Never hide a failure.** No automatic retry, no wider timeout, no skipped or quarantined test. *Why:* a test that passes on the second try has found a race, and users hit races too. A hung test is a failure: kill the file with a watchdog and report its name.
 3. **Never check less to go faster.** Lint rules and required checks stay or grow. Removing a test needs evidence (section 5).
 
+A retry that is already there: take it out in its own change and list the tests it was hiding, so that the owner sees why the board turns red.
+
 - Bad: `retry: 3` on the end-to-end job. Green board, same bug in production.
 - Good: run the failing file 50 times, find the shared state, reset it after each file.
 
 ## 1. Measure first
 
-Pull the last 150 runs or so and split each job into **waiting, setup and running**, at p50 and p95. Fix the biggest bucket first. Every change ships with before and after from real runs.
+Pull the last 150 runs or so and split each job into **waiting, setup and running**, at p50 and p95. Fix the biggest bucket first. If you cannot read the runs, work from the workflow file and what you can time locally, and call each number an estimate with how you got it. Every change ships with before and after from real runs.
 
 - Bad: buying bigger runners because "tests are slow", when 70% of the time is installing packages.
 - Good: "p50 6m10s: 40 s waiting, 3m20s setup, 2m10s tests. Starting with setup."
@@ -43,6 +45,9 @@ Fail a job that goes over its budget. *Why:* a pipeline gets slow one second at 
 ## 3. Shape
 
 - Lint, type check, build and tests run in parallel. Small checks share one job that lists every failure, not only the first.
+- **Keep the name of the required check.** Branch rules wait for a name. If you split `build` into three jobs, end with one job called `build` that runs always and fails unless each result is `success`. *Why:* a renamed check blocks every merge, and a skipped job counts as passed.
+- Run once per change: on pull requests, and on pushes to main only. Both events on one branch double the bill and the wait.
+- Install only the browsers that the tests use.
 - Build the app once per process, not once per test.
 - **Shards:** use all cores before adding machines. Each shard has its own throwaway database. Split any file over 20 s. Balance from file times recorded on the main branch, and prove that the shards together ran every file.
 - **Selection, on pull requests only:** run what the diff can reach, and list the inputs that rerun everything (lockfile, config, shared helpers, migrations). Then break something on purpose where the selector should notice, and confirm CI goes red.

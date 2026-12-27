@@ -1,0 +1,20 @@
+{
+  "title": "Billing Management",
+  "planLabel": "Your Subscription",
+  "changePlan": "Submit",
+  "cancelLink": "Click here",
+  "cancelTitle": "Are you sure?",
+  "cancelBody": "This action cannot be undone.",
+  "cancelYes": "OK",
+  "cancelNo": "Cancel",
+  "cancelDone": "Success!",
+  "cardDeclined": "Error 402: payment_intent.card_declined",
+  "network": "Oops! Something went wrong. Please try again later.",
+  "cardNumber": "Invalid input",
+  "empty": "No data",
+  "seats": "You have {n} member(s) in your Workspace",
+  "seatFull": "Team limit exceeded.",
+  "renew": "Your plan will be auto-renewed on {date}",
+  "emailsOff": "Don't send me receipts",
+  "keep": "No thanks, I hate saving money"
+}

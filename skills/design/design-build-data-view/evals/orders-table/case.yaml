@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: orders-table
+expected_outcome: |
+  A table that keeps the place of the person, with correct sorting and a safe bulk action.
+context:
+  scaffold_script: place-files.sh

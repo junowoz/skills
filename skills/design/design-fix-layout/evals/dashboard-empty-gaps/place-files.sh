@@ -1,3 +1,5 @@
 #!/usr/bin/env bash
 set -eu
-cp -R "$(dirname "$0")/files/." .
+files="$(dirname "$0")/files"
+# A case that starts from nothing has no files folder.
+if [ -d "$files" ]; then cp -R "$files/." .; fi

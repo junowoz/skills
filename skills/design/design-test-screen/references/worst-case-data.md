@@ -25,6 +25,25 @@ export const worstCase = {
 };
 ```
 
+Use only the values that have a field on this screen. An email goes in an email field, not in the name of a product.
+
+## A door when the screen has none
+
+When the page always loads the same address, put a small stub in front, outside the product's files, and pick the state with a cookie:
+
+```js
+// stub.js: STATE comes from the cookie. Everything else goes to the real files.
+const state = /state=(\w+)/.exec(req.headers.cookie || "")?.[1];
+if (req.url === "/api/orders") {
+  if (state === "error") return send(500, {});
+  if (state === "loading") return; // never answers: scan and shot need --settle 2000
+  // For actions, answer in the same way: "refundfail" gives 500, "refundslow" answers after 3 s.
+  return send(200, state === "empty" ? [] : state === "worst" ? worstCase : sample);
+}
+```
+
+`scan <url> --cookie state=worst` and `shot <url> --cookie state=worst` then see the same state.
+
 ## What to try and the usual fix
 
 | Input | What breaks | Fix |
@@ -33,7 +52,7 @@ export const worstCase = {
 | Long word or URL | Sideways scroll | `overflow-wrap: anywhere` on user text |
 | Large or negative amount | Column shifts, minus wraps | Right-align, tabular figures, no wrap inside a number |
 | `null` amount or date | "NaN", "Invalid Date", "null" | Say what is true: "Not set". Never show 0 for unknown, because 0 is a fact |
-| Count of 1 | "1 items" | Plural rules (`Intl.PluralRules`), not a ternary |
+| Count of 1 | "1 items" | One message per count; `Intl.PluralRules` when the product has more than one language |
 | 0 items | A blank area | An empty state that says why and offers the first action |
 | 1 item | A stretched card, or a chart with one point | A layout that works for one; the number instead of the chart |
 | 500 items | Slow scroll, lost place | Pages or a virtual list, a count, search |
@@ -78,7 +97,7 @@ For each value on the screen, write where it comes from, its type, its limit and
 - Initials come from whole characters (`Intl.Segmenter`), or an emoji or an accent is split in half.
 - Add a switch that exists only in development: Demo, Worst, Empty, One, 1,000. Keep it, because the next change needs it too.
 
-**Report before you fix.** Sort by **broken** (cannot do the task, or a false value), **ugly** (works, looks wrong) and **fragile** (holds now, by luck). List also what held, so that nobody tests it again.
+**List before you fix**, then fix (step 5 of `SKILL.md`). Sort by **broken** (cannot do the task, or a false value), **ugly** (works, looks wrong) and **fragile** (holds now, by luck). List also what held, so that nobody tests it again.
 
 ## Look at one component in every state
 

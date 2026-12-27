@@ -41,7 +41,7 @@ After: three equal columns on the 12-column grid, left edges all at 24.
 - Line height is unitless in CSS, or a multiple of 8 in px when the project works on a pixel grid. Wrapped text of 3 or more lines needs 1.4 or more.
 - Measure: 45 to 75 characters. Interface text aligns to the start edge, never justified.
 - Numbers that change or sit in columns use tabular figures (`font-variant-numeric: tabular-nums`).
-- Large headings may take slight negative tracking (about -0.01em to -0.02em). Uppercase small labels take slight positive tracking (about 0.05em). Both are optional heuristics.
+- Large headings may take slight negative tracking (about -0.01em to -0.02em). If the project keeps uppercase small labels, give them slight positive tracking (about 0.05em); in a new design, use sentence case.
 - Never below 12 px. Use rem for sizes that should follow the reader's browser setting, unless the project fixes px.
 
 Done when: squinting at the screen (or blurring a screenshot) shows the priority list in order, and the checker reports no off-scale size or weight.
@@ -53,7 +53,7 @@ After: title 24/32 at 600, body 14/24 at 400, supporting text in the secondary g
 
 - Group by space first, by a background second, by a line last. Gap between groups is at least 2 times the gap inside one (8 inside, 24 between).
 - Section gaps 32 to 48. Page head to content 32. Card padding 16 (dense or phone) or 24.
-- Radius: 8 controls, 16 cards, 24 dialogs. Nested surfaces with an even inset: inner radius = outer radius minus padding (a 24 radius card with 8 padding holds a 16 radius child). Past 24 px of padding, treat the layers as separate.
+- Radius: 8 controls, 16 cards, 24 dialogs. Nested surfaces with an even inset: outer radius = inner radius + padding (a 16 radius child with 8 px around it sits in a 24 radius card). Past 24 px of padding, treat the layers as separate.
 - One cue per element: a fill step or a ring, not both. Cards rest on a light edge or a soft shadow, not a heavy one. Floating layers (menus, dialogs, popovers) carry one shadow token each.
 - At most 3 shadow tokens and 3 radius tokens in the product. Everything comes from tokens, never literals.
 - Optical fixes are allowed and written down (for example a 1 px nudge on a caret). They are the only off-scale numbers.
@@ -92,6 +92,8 @@ After: secondary token that measures 4.5:1 or more in both themes.
 - Heights repeat: 32 (compact), 40 (default), 44 to 48 (touch).
 - Every control has a name: a visible label, or `aria-label` for icon-only buttons (the action, "Delete project", not "Trash icon"). Inputs have a real label; placeholder text is an example, not a label.
 - Keyboard: every path reachable, Tab order follows reading order, Escape closes only the top layer, focus returns to the trigger.
+- Actions that reach another person (send a reminder, an invite, a payment): they cannot be taken back once sent. Hold the send for a few seconds with Undo, or confirm in place with the name ("Send to Oficina Prado?"). The confirmation stays until the person answers, presses Escape or moves on, never on a timer. After it, the control says what happened ("Reminder sent") and a second press sends nothing.
+- A message that appears never pushes the control under the finger. Put it in the place of the control, or below.
 - Destructive actions: prefer undo ("Archived. Undo") for reversible and frequent actions. Confirm in place for irreversible ones, naming the action and the object. No browser `confirm`, `alert` or `prompt`.
 - Press feedback: a scale of about 0.97 over 150 ms or less on pressable controls; disabled controls do not scale.
 

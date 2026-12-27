@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: session-with-corrections
+expected_outcome: |
+  Each correction goes to the strongest place that fits, with its reason, and one-off requests are left out.
+context:
+  scaffold_script: place-files.sh

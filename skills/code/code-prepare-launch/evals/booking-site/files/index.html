@@ -1,0 +1,8 @@
+<html><head><title>Vite App</title></head><body>
+<h1>Book a haircut</h1>
+<input id="name" placeholder="Name"><input id="phone" placeholder="Phone">
+<select id="time"><option>10:00</option><option>11:00</option><option>12:00</option></select>
+<button onclick="book()">Submit</button>
+<script>
+async function book(){ await fetch("/book",{method:"POST",body:JSON.stringify({name:name.value,phone:phone.value,time:time.value})}); alert("Booked!") }
+</script></body></html>

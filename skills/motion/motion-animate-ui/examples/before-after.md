@@ -4,9 +4,9 @@
 
 **Before**: `scale(0.9)` to 1 in 250 ms, rows staggered by 50 ms.
 
-**After**: no animation. The menu is there on the frame after the keypress. The selected row changes at once.
+**After**: only the backdrop fades. The menu is there on the frame after the keypress, and closes as fast. The selected row changes at once.
 
-**Report**: "Not animated: it opens from the keyboard, dozens of times a day. If it must feel softer, a 100 ms fade of the backdrop is the most I would add."
+**Report**: "Not animated: it opens from the keyboard, dozens of times a day. You asked for it by name, so the backdrop fades in 100 ms and the panel is there at once. If you want more, a 120 ms fade of the panel is the next step."
 
 ## 2. A dialog that loses clicks
 
@@ -18,10 +18,11 @@
 
 ```css
 /* after: two states, one transition, no guard */
-.dialog { opacity: 0; transform: scale(0.97); pointer-events: none;
-          transition: opacity 160ms var(--ease-enter), transform 160ms var(--ease-enter); }
-.dialog[data-open] { opacity: 1; transform: none; pointer-events: auto; transition-duration: 240ms; }
-@media (prefers-reduced-motion: reduce) { .dialog { transform: none; transition: opacity 120ms linear; } }
+:root { --dialog-from: scale(0.98); --dialog-move: 160ms; }
+@media (prefers-reduced-motion: reduce) { :root { --dialog-from: none; --dialog-move: 0ms; } } /* the fade stays */
+.dialog { opacity: 0; transform: var(--dialog-from); pointer-events: none;
+          transition: opacity 160ms var(--ease-enter), transform var(--dialog-move) var(--ease-enter); }
+.dialog[data-open] { opacity: 1; transform: none; pointer-events: auto; }
 ```
 
 **Report**: "Closing at a third used to jump to fully open. It now turns around from where it is, and the page behind takes clicks as soon as closing starts."

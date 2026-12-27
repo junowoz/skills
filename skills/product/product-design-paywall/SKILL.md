@@ -45,7 +45,7 @@ Use the conceptual model U = V - (P + R + F). V is perceived value, P is price, 
 | Many views, slow decision, plan rows ignored | Too much to compare (F) | Fewer, clearer rows, one default |
 | Paywall reached by a minority of installs | Offer reach is the limit | Timing, contextual gates |
 
-Cheapest first step: interview five recently churned trial users and sort each reason into value, price, risk or effort. Look for the objection that repeats and the screen where they left. Then write one falsifiable hypothesis (see `metrics-experiments.md`).
+Cheapest first step: interview five recently churned trial users and sort each reason into value, price, risk or effort. If few people even reach the paywall, start there: a better screen cannot help those who never see it. Look for the objection that repeats and the screen where they left. Then write one falsifiable hypothesis (see `metrics-experiments.md`).
 
 ## 2. Value before price
 
@@ -88,7 +88,7 @@ Cheapest first step: interview five recently churned trial users and sort each r
 
 Full anatomy, states, motion and accessibility: `build-spec.md`.
 
-- Load prices, periods and trial eligibility from the store at runtime. Never hardcode.
+- Load prices, periods and trial eligibility from the store at runtime. Never hardcode. In a prototype with no store, keep example prices in one marked object and say so in the report.
 - Handle the nine states: loading, load failed, not eligible for trial, purchasing, success, cancelled, failed or pending, restore (found or nothing), already subscribed.
 - Targets 44 x 44 pt (iOS) or 48 dp (Android), 24 x 24 CSS px at the very least on web (WCAG 2.2 AA). Dynamic Type or text scaling must not truncate prices. Selection never by color alone.
 - Reduced motion: hero stills, nothing below the hero moves.
@@ -101,7 +101,7 @@ Full anatomy, states, motion and accessibility: `build-spec.md`.
 - Decompose: C_paid = C_trial x C_trial-to-paid. A trial lift with a larger trial-to-paid drop is a false win. Track the whole trial cohort, including people who never pay.
 - Guardrails: refunds, cancels before billing, billing tickets, D7 and D30 retention, review rating, comprehension of renewal terms.
 - Wait for the full trial plus the payment window before you decide. Fix the sample size and stopping rule before launch.
-- Low traffic: run `mde` and `duration` first. If the test needs more than 3 months of installs, do not A/B install-to-paid: interview, ship, compare cohorts and label it "not causal" (`metrics-experiments.md`). No analytics: pre/post read, flagged weak.
+- Low traffic: run `mde` and `duration` first. If the test needs more than 3 months of installs, do not A/B install-to-paid: interview, ship, compare cohorts and label it "not causal" (`metrics-experiments.md`). If someone insists on a test this month, show the number of days it needs and offer what the month can answer: five interviews and a before and after, called what it is. A before and after also moves with season and campaigns, so compare the same weekdays and name what else changed. No analytics: pre/post read, flagged weak.
 - Script: `node scripts/paywall-math.mjs sample-size --baseline 0.05 --lift 0.2` (other commands: mde, duration, sample-size-mean, savings, r0, decompose, compare, selftest).
 
 ## 9. Compliance in one paragraph

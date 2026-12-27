@@ -19,7 +19,9 @@ The method stands on public sources and on our own rules (`references/sources.md
 1. Read the project's own rules first: `AGENTS.md`, `CLAUDE.md`, `DESIGN.md`, a design system doc, token files. **The project's numbers beat the defaults here.** Use the defaults only where the project is silent. Write the project's values in the config of the checker.
 2. State the scope in one line: the screen or flow, the widths you will test, the themes.
 3. Extract the project's tokens: spacing, type sizes and weights, radius, shadow, ease and duration, and pane motion. Generate `ui-check.config.json` from them (`node scripts/ui-check.mjs --print-config` shows the keys; a worked example is in `references/checker.md`). A config built from the project's own scale is the only baseline that means something.
-4. Run the checker for a baseline (see "The checker"). Keep the output.
+   With no tokens to read, skip the file and use the defaults.
+4. Copy the original file and take its screenshots at 390 and 1280 before you write. Run the checker and the three `measure.mjs` snippets on it. The report compares with these.
+5. Keep how the page is built. A static page stays static: write the formatted amount and date into the markup. *Why:* turning it into a page drawn by a script to earn points for `Intl` or for a loading state shows nothing without JavaScript, and is a rewrite nobody asked for. States belong where data is really loaded; elsewhere score the state as not applicable and say so.
 
 ## Remove the generic look first
 
@@ -28,7 +30,9 @@ When the screen looks like a template, polishing it only makes a tidier template
 - Bad: three equal cards titled "Fast", "Secure", "Simple", each with a sparkle icon.
 - Good: the one table the person came for, with their data, and the action beside it.
 
-Invented proof (testimonials, logos, user counts) is always a blocker: it is a false claim, not a style.
+Invented proof (testimonials, logos, user counts) is always a blocker: it is a false claim, not a style. A metric that nobody can explain ("Productivity 98%") goes too. Name everything you removed in the first lines of the report, so that a real one can come back.
+
+If a generic color is the only trace of a brand, keep its hue in one solid, readable accent, and ask. *Why:* a gradient is a style, but the hue may be the company's.
 
 ## The order
 
@@ -59,7 +63,7 @@ These are starting values. They are house defaults on an 8 px grid, checked agai
 | Type sizes / line heights (px) | 12/16, 14/24, 16/24, 24/32, 32/40, 40/48, 48/56. At most 4 sizes on one screen |
 | Weights | 400 and 600. A third (500) only with a reason. At most 3 |
 | Greys | 3 text levels: primary, secondary, faint. Secondary and faint still pass 4.5:1 when they carry meaning |
-| Radius | 8 controls, 16 cards and panels, 24 dialogs, pill for chips. Inner radius = outer radius minus padding |
+| Radius | 8 controls, 16 cards and panels, 24 dialogs, pill for chips. Outer radius = inner radius + the padding between them |
 | Group gaps | 8 inside a group, 24 between groups, 32 to 48 between sections. Between is at least 2 times inside |
 | Page margins | 16 to 24 phone, 32 tablet, 48 to 64 desktop |
 | Line length | 45 to 75 characters for reading text |
@@ -73,12 +77,14 @@ These are starting values. They are house defaults on an 8 px grid, checked agai
 
 `scripts/ui-check.mjs` is a static checker for React, HTML and CSS. Node 18 or newer, no dependencies, no network. `scripts/measure.mjs` does the numbers a static scan cannot: contrast ratio of two colours, and page-side snippets for hit areas, sideways overflow and type in use.
 
+Run it from the project, so that it finds the project's config. `$S` is this skill's folder.
+
 ```
-node scripts/ui-check.mjs src --config ui-check.config.json
-node scripts/ui-check.mjs src --json --max-warnings 0     # for CI
-node scripts/measure.mjs contrast '#9aa0a6' '#ffffff'      # 2.64:1, fails
-node scripts/measure.mjs snippet targets                   # paste in the console at each width
-node --test scripts/test/ui-check.test.mjs scripts/test/measure.test.mjs
+node $S/scripts/ui-check.mjs src --config ui-check.config.json
+node $S/scripts/ui-check.mjs src --json --max-warnings 0     # for CI
+node $S/scripts/measure.mjs contrast '#9aa0a6' '#ffffff'      # 2.64:1, fails
+node $S/scripts/measure.mjs snippet targets                # give to page.evaluate, or paste in the console, at each width. 44 is for touch: on desktop, 32 is enough
+node --test $S/scripts/test/ui-check.test.mjs $S/scripts/test/measure.test.mjs
 ```
 
 It reports: off-scale spacing, font sizes and weights, colour literals outside token files, literal radii and shadows, raw controls, missing labels and alt text, vague copy, hand-made number, currency and date formatting, plural ternaries, removed focus outlines, browser `alert`/`confirm`/`prompt`, clickable `div` or `span` with no role or key handler, `transition: all`, animation with no reduced-motion handling, and fixed widths or `100vw` that overflow a phone. Exit code 1 means errors (or warnings, if `failOn` is `warn`), 2 means a usage error.
@@ -103,6 +109,7 @@ Spawn a reviewer that has not seen your work: no conversation, only screenshots 
 
 - Round 1: fix every blocker and the top findings that cost the least. Re-run the checker. Re-measure what you touched.
 - Round 2: a second fresh reviewer, same inputs. Fix blockers only.
+- No way to start a reviewer? Look at the screenshots again with the prompt in the rubric, one area at a time, fix what you find, and write "ready, not reviewed by anyone else" as the verdict. Do not hold the work back.
 - Stop. Two rounds at most. What is left goes into the report as open items with a reason. Never loop to chase taste.
 
 ## Rules of evidence
@@ -117,7 +124,7 @@ Spawn a reviewer that has not seen your work: no conversation, only screenshots 
 
 ## Report
 
-End with this, in plain words:
+End with this, in plain words. For a reader who is not a designer, open with what changed, what was removed and what they must decide, and leave out rule names:
 
 1. Scope and widths tested.
 2. Rubric table: 11 areas, score before, score after, one line of evidence each.

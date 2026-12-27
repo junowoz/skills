@@ -8,7 +8,7 @@ export type Insert = {
   src: string; // relative to public/
   startSec: number;
   endSec: number;
-  position: "bottom" | "left" | "right";
+  position: "bottom" | "left" | "right" | "full";
   fit?: "cover" | "contain"; // contain for a screenshot that must be read whole
 };
 
@@ -37,6 +37,7 @@ export const defaultShortProps: ShortProps = {
 
 const insertBox = (position: Insert["position"]): React.CSSProperties => {
   if (position === "bottom") return { left: 90, right: 90, bottom: 400, height: 220 };
+  if (position === "full") return { left: 40, right: 40, top: 480, bottom: 760 }; // between title and captions
   return { [position]: 40, top: 1000, width: 440, height: 500 };
 };
 

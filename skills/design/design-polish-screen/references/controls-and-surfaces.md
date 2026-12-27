@@ -30,7 +30,7 @@ While data is refreshed, keep the old data and mark it as updating. A blank scre
 
 ## Surfaces
 
-- **Corners inside corners**: outer radius = inner radius + the space between them. With the same radius on both, the gap looks thicker at the corner. Over about 24 px of space they are separate, so ignore this.
+- **Corners inside corners**: outer radius = inner radius + the space between them. With the same radius on both, the gap looks thicker at the corner. Past 24 px of space they are separate, so ignore this.
 - **A border divides, a shadow lifts.** Choose one per surface. Both on one card is the template look. In high-contrast mode shadows vanish, so keep a transparent border.
 - **A shadow has two layers**, one tight and one soft, from one light. A single large blur looks like smoke.
 - **An image that meets the page** gets a 1 px inner line of black or white at 10%. A tinted line looks like dirt.

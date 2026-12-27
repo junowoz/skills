@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: task-board-feels-dead
+expected_outcome: |
+  Motion only where it answers a question. The keyboard menu opens at once, the account menu can be reversed halfway, a deleted task leaves without a jump, and less motion still works.
+context:
+  scaffold_script: place-files.sh

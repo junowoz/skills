@@ -48,9 +48,9 @@ const has = (attrs, name) => new RegExp(`(^|\\s|:|@)${name}(\\s|=|$)`, "i").test
 const CLICK = /(\bonClick\b|@click|on:click|\bonclick\b)/;
 
 const TAG_RULES = [
-  ["error", "click-on-div", (t) => /^(div|span|li|p)$/.test(t.name) && CLICK.test(t.attrs) && !has(t.attrs, "role"),
+  ["error", "click-on-div", (t) => /^(div|span|li|p|td|tr|i|img|svg|section|article)$/.test(t.name) && CLICK.test(t.attrs) && !has(t.attrs, "role"),
     "Not reachable by keyboard. Use <button>, or <a href> if it navigates (2.1.1)."],
-  ["warn", "role-without-keys", (t) => /^(div|span|li)$/.test(t.name) && /role=["'](button|link|tab|menuitem)/.test(t.attrs) && !/key(down|up)/i.test(t.attrs),
+  ["warn", "role-without-keys", (t) => /^(div|span|li)$/.test(t.name) && /role=["'](button|link|tab|menuitem)["']/.test(t.attrs) && !/key(down|up)/i.test(t.attrs),
     "The role promises keys that are not here. Use the native element (2.1.1)."],
   ["error", "positive-tabindex", (t) => /tabindex=(["']|\{)\s*["']?[1-9]/i.test(t.attrs),
     "Breaks the tab order. Use 0 or -1 (2.4.3)."],
@@ -67,9 +67,11 @@ const TAG_RULES = [
 ];
 
 const findings = [];
+let checked = 0;
 for (const file of files(target)) {
   const ext = extname(file);
   if (!MARKUP.has(ext) && !STYLE.has(ext)) continue;
+  checked++;
   const source = readFileSync(file, "utf8");
   const lineOf = (index) => source.slice(0, index).split("\n").length;
   const add = (level, rule, index, message) => findings.push({ level, rule, file, line: lineOf(index), message });
@@ -89,6 +91,11 @@ if (args.includes("--json")) console.log(JSON.stringify(findings, null, 2));
 else {
   for (const f of findings) console.log(`${f.level.toUpperCase().padEnd(5)} ${f.file}:${f.line} [${f.rule}] ${f.message}`);
   const errors = findings.filter((f) => f.level === "error").length;
-  console.log(`\n${errors} error(s), ${findings.length - errors} warning(s). Now do the task with the keyboard.`);
+  console.log(`\n${errors} error(s), ${findings.length - errors} warning(s) in ${checked} file(s). Now do the task with the keyboard.`);
+}
+// "0 errors" in 0 files would read as a pass.
+if (!checked) {
+  console.error(`No markup or style file was found in ${target}.`);
+  process.exit(2);
 }
 process.exit(findings.some((f) => f.level === "error") ? 1 : 0);
