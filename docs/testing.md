@@ -26,8 +26,6 @@ With Codex, Gemini or another agent: use `prepare`, give `request.txt` to a fres
 - One run is an anecdote. Results vary, so run a close case three times before you decide.
 - If the skill was not used at all, the problem is its `description`.
 
-Results so far: [test-results.md](test-results.md).
-
 ## Add a case
 
 ```
