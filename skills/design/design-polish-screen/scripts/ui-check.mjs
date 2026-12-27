@@ -682,6 +682,7 @@ function main(argv) {
   if (paths.includes('--print-config')) { console.log(JSON.stringify(resolveConfig(user), null, 2)); return 0; }
   let result;
   try { result = scanProject(paths.length ? paths : ['.'], user); } catch (e) { console.error(e.message); return 2; }
+  if (!result.summary.files) { console.error('No style or component file was found. Nothing was checked.'); return 2; }
   if (json) console.log(JSON.stringify(result.summary && { summary: result.summary, findings: result.findings }, null, 2));
   else {
     for (const f of result.findings) console.log(`${f.file}:${f.line}:${f.col}  ${f.severity.padEnd(5)}  ${f.rule}  ${f.message}`);

@@ -1,6 +1,6 @@
 ---
 name: motion-animate-ui
-description: "Decide, build, fix and review motion in an app or website: whether something should move, how long, on what curve, in what order, how it survives interruption, gestures, smoothness and reduced motion, with build recipes for trays, morphing buttons, amount inputs, drag to trash, chart scrub and more. Use it when someone says 'animate this', 'add motion', 'review the animations', 'it feels slow', 'it jumps', 'janky', 'drawer', 'swipe to dismiss', 'stagger', 'text morph', 'spinner', 'haptics', 'faz uma animação', 'anima isso', 'está travando', 'transição', 'gaveta', 'arrastar' or 'haz una animación'. For animated videos use video-animate-explainer."
+description: "Decide, build, fix and review motion in an app or website: whether something should move, how long, on what curve, in what order, how it survives interruption, gestures, smoothness and reduced motion, with build recipes for trays, morphing buttons, amount inputs, drag to trash, chart scrub and more. Use it when someone says 'animate this', 'add motion', 'review the animations', 'it feels slow', 'it jumps', 'janky', 'too much animation', 'what is this effect called', 'drawer', 'swipe to dismiss', 'stagger', 'text morph', 'spinner', 'haptics', 'faz uma animação', 'anima isso', 'está travando', 'transição', 'gaveta', 'arrastar' or 'haz una animación'. For animated videos use video-animate-explainer."
 license: MIT
 metadata:
   author: junowoz
@@ -22,6 +22,8 @@ For work in the junowoz identity, durations, curves and springs come from the `j
 | Several things move | Give each one a role | `references/groups.md` |
 | Drag, swipe, sheet, hold | Finger first, physics after | `references/gestures.md` |
 | "It stutters" | Find what each frame costs | `references/smoothness.md` |
+| "Too much moves", take motion out | Put each one on trial, then cut without breaking what waited for it | `references/remove.md` |
+| "What is this effect called?" | Give the name, and the closest other one | `references/names.md` |
 | Review a change or a whole app | Findings with file and line | `references/review.md` |
 
 ## The six decisions, in order

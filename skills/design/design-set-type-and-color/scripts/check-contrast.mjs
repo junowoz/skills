@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// WCAG 2.x contrast for hex, rgb() and oklch() colors, transparency included.
+// WCAG 2.x contrast for hex, rgb(), hsl() and oklch() colors, transparency included.
 // Usage: node check-contrast.mjs <text> <background> [--large | --ui]
 //        node check-contrast.mjs --pairs pairs.json     [{ "name", "text", "on", "large", "ui" }]
 // --large: text from 24px, or 18.66px bold. --ui: field borders, icons, focus rings. Both need 3:1.
@@ -13,19 +13,27 @@ const number = (text, percentOf = 1) => (text.endsWith("%") ? (parseFloat(text) 
 
 // Returns { rgb: [r, g, b] in 0..1 sRGB, alpha, clipped }.
 export function parseColor(input) {
-  const text = input.trim().toLowerCase();
+  const text = { white: "#fff", black: "#000" }[input.trim().toLowerCase()] ?? input.trim().toLowerCase();
   const hex = /^#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/.exec(text)?.[1];
   if (hex) {
     const full = hex.length <= 4 ? [...hex].map((c) => c + c).join("") : hex;
     const [r, g, b, a = 255] = full.match(/../g).map((pair) => parseInt(pair, 16));
     return { rgb: [r / 255, g / 255, b / 255], alpha: a / 255, clipped: false };
   }
-  const [, kind, body] = /^(rgba?|oklch)\(([^)]+)\)$/.exec(text) ?? [];
+  const [, kind, body] = /^(rgba?|hsla?|oklch)\(([^)]+)\)$/.exec(text) ?? [];
   const parts = body?.split(/[\s,/]+/).filter(Boolean) ?? [];
   if (parts.length < 3 || parts.slice(0, 3).some((p) => Number.isNaN(parseFloat(p)))) {
-    throw new Error(`Cannot read the color "${input}". Use hex, rgb() or oklch().`);
+    throw new Error(`Cannot read the color "${input}". Use hex, rgb(), hsl() or oklch().`);
   }
   const alpha = parts[3] === undefined ? 1 : clamp(number(parts[3]));
+  if (kind.startsWith("hsl")) {
+    const [h, s, l] = [parseFloat(parts[0]), clamp(parseFloat(parts[1]) / 100), clamp(parseFloat(parts[2]) / 100)];
+    const channel = (n) => {
+      const k = (((n + h / 30) % 12) + 12) % 12;
+      return l - s * Math.min(l, 1 - l) * Math.max(-1, Math.min(k - 3, 9 - k, 1));
+    };
+    return { rgb: [channel(0), channel(8), channel(4)], alpha, clipped: false };
+  }
   if (kind !== "oklch") return { rgb: parts.slice(0, 3).map((p) => clamp(number(p, 255) / 255)), alpha, clipped: false };
 
   const L = number(parts[0]);

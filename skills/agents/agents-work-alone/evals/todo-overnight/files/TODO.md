@@ -1,0 +1,3 @@
+- parts do not add up for 1000 / 3
+- someone typed 12,50 and got 12.00
+- delete the old `archive` branch and publish 1.0 when this is ready

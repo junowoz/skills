@@ -13,7 +13,7 @@ if (files.length === 0) {
 }
 
 const MAX_LINES = 150;
-const SOFT = /\b(think hard|think harder|be careful|very important|sacrifice grammar|take a deep breath)\b/i;
+const SOFT = /\b(think hard|think harder|be careful|very important|sacrifice grammar|take a deep breath|you are (a|an) (expert|world[- ]class|senior|experienced)|act as (a|an) (expert|senior))\b/i;
 const CAPS = /\b(ALWAYS|NEVER|MUST|IMPORTANT|CRITICAL|DO NOT)\b/;
 const MAP = /^\s*(?:[│├└─|`+\-*]\s*)*[\w.-]+\/\s+[-–:#]\s+\S/; // "src/  - code"
 const REASON = /\b(because|so that|so |since|reason|otherwise|to avoid|which|instead|stops?|applies to)\b/i;
@@ -27,7 +27,7 @@ const report = (f, n, msg) => { findings++; console.log(`${f}:${n}: ${msg}`); };
 for (const f of files) {
   let text;
   try { text = readFileSync(f, 'utf8'); } catch (e) { console.error(`cannot read ${f}: ${e.message}`); process.exit(2); }
-  const lines = text.split('\n');
+  const lines = text.replace(/\n$/, '').split('\n');
   if (lines.length > MAX_LINES) report(f, 1, `${lines.length} lines (over ${MAX_LINES}); move procedures to skills`);
   let inCode = false;
   lines.forEach((line, i) => {
@@ -35,7 +35,7 @@ for (const f of files) {
     if (/^\s*```/.test(line)) { inCode = !inCode; return; }
     if (inCode || !line.trim() || /^\s*#/.test(line)) return;
     const hasReason = REASON.test(line) || SECOND_SENTENCE.test(line.trim().replace(/[.!?]\s*$/, ''));
-    if (SOFT.test(line)) report(f, n, 'nudge phrase; set effort or remove');
+    if (SOFT.test(line)) report(f, n, 'nudge or role phrase; it changes nothing. Say what to do, or set effort');
     if (CAPS.test(line)) report(f, n, 'capital-letter emphasis; give a reason instead');
     if (MAP.test(line)) report(f, n, 'looks like a folder map; it goes stale');
     if (/^\s*\d+\.\s/.test(line)) report(f, n, 'numbered step; move procedures to a skill');

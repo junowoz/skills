@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // writing-remove-ai-tone scan: prints file:line hits for the highest-confidence text tells.
-// Read-only. No dependencies. Exit 0, or 1 with --strict when anything is found.
+// Read-only. No dependencies. Exit 0, or 1 with --strict when anything is found, or 2 when nothing was read.
 //
 // Usage: node scan.mjs [--strict] [--json] [--tests] <file or folder> [...]
 // Test, fixture and seed files are skipped unless --tests is passed: fake names belong there.
@@ -166,6 +166,8 @@ function scanFile(file) {
   return hits;
 }
 
+const isFile = (path) => { try { return statSync(path).isFile(); } catch { return false; } };
+
 function main() {
   const args = process.argv.slice(2);
   if (args.includes("-h") || args.includes("--help") || args.length === 0) {
@@ -178,7 +180,12 @@ function main() {
   const json = args.includes("--json");
   const tests = args.includes("--tests");
   const files = [];
-  for (const a of args.filter((x) => !x.startsWith("--"))) walk(a, files, tests);
+  for (const a of args.filter((x) => !x.startsWith("--"))) walk(a, files, tests || isFile(a));
+  // "0 hits" in 0 files would read as a pass.
+  if (!files.length) {
+    console.error("No text file was read. Check the path, or add --tests when it is a test folder.");
+    process.exit(2);
+  }
 
   const hits = files.flatMap((f) => scanFile(f).sort((a, b) => a.line - b.line || a.col - b.col));
   if (json) {

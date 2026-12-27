@@ -1,0 +1,13 @@
+body{font:16px/1.5 system-ui;margin:0;padding:24px;max-width:720px}
+.card{border:1px solid #ccc;border-radius:8px;padding:16px;margin:16px 0;transition:transform 300ms,box-shadow 300ms}
+.card:hover{transform:scale(1.02);box-shadow:0 8px 24px #0002}
+.reveal{opacity:0;transform:translateY(24px)}
+.reveal.seen{animation:rise 700ms ease-out forwards}
+@keyframes rise{to{opacity:1;transform:none}}
+tr{opacity:0;animation:rise 500ms forwards}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#c33;animation:pulse 1.5s infinite}
+@keyframes pulse{50%{opacity:.2}}
+#palette{position:fixed;inset:20% 20% auto;background:#fff;border:1px solid #888;padding:16px;opacity:0;transform:scale(.9);transition:opacity 400ms,transform 400ms}
+#palette.open{opacity:1;transform:none}
+#toast{position:fixed;bottom:16px;left:16px;background:#222;color:#fff;padding:8px 16px;opacity:0;transform:translateY(100%);transition:opacity 200ms,transform 200ms}
+#toast.show{opacity:1;transform:none}

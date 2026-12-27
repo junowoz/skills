@@ -21,7 +21,7 @@ export const worstCase = {
   dates: ['2024-02-29', '1999-12-31T23:59:59Z', '2031-01-01', null],
   text: { empty: '', word: 'Ok', paragraph: 'A real comment of about four hundred characters …' },
   images: [null, 'https://example.invalid/404.jpg', '/1x3000.png', '/3000x1.png'],
-  lists: [0, 1, 2, 7, 500],
+  lists: [0, 1, 2, 7, 1000],
 };
 ```
 
@@ -50,12 +50,17 @@ if (req.url === "/api/orders") {
 |---|---|---|
 | Long name in a row | Pushes the action off the screen | `min-width: 0` on the text, one line with ellipsis and the full name reachable; wrap where the name is the content |
 | Long word or URL | Sideways scroll | `overflow-wrap: anywhere` on user text |
+| Long text beside a picture or icon | The round avatar becomes an oval | `flex-shrink: 0` on everything with a fixed size |
+| Text that now has three lines | The avatar and the menu float in the middle | Align the row to the top as soon as its text can wrap |
+| Missing optional field | A lonely dash, dot or empty line stays | Remove the separator together with the field |
+| Thai, Vietnamese, Arabic | Marks above and below the letters are cut | A looser `line-height`, and no `overflow: hidden` on a tight line |
+| Text that holds `<b>`, `&amp;` or `**` | Shows as code, or runs as markup | Escape once, when it is drawn. If it runs, it is a security fault: report it first |
 | Large or negative amount | Column shifts, minus wraps | Right-align, tabular figures, no wrap inside a number |
 | `null` amount or date | "NaN", "Invalid Date", "null" | Say what is true: "Not set". Never show 0 for unknown, because 0 is a fact |
 | Count of 1 | "1 items" | One message per count; `Intl.PluralRules` when the product has more than one language |
 | 0 items | A blank area | An empty state that says why and offers the first action |
 | 1 item | A stretched card, or a chart with one point | A layout that works for one; the number instead of the chart |
-| 500 items | Slow scroll, lost place | Pages or a virtual list, a count, search |
+| 1,000 items | Slow scroll, lost place | Pages or a virtual list, a count, search |
 | Right-to-left name | Punctuation jumps to the wrong side | `dir="auto"` on user text; logical properties |
 | Broken or missing image | Torn icon, layout jump | Fixed ratio, a quiet fallback, alt text |
 | Extreme image ratio | Card of 3,000 px | `object-fit: cover` in a box with a ratio |
@@ -96,6 +101,19 @@ For each value on the screen, write where it comes from, its type, its limit and
 - Change the data, never the component, and spread the hard values over different rows. All in one row hides which one broke it.
 - Initials come from whole characters (`Intl.Segmenter`), or an emoji or an accent is split in half.
 - Add a switch that exists only in development: Demo, Worst, Empty, One, 1,000. Keep it, because the next change needs it too.
+
+## Wrap, cut or shorten
+
+Decide for each field, not once for the page.
+
+| The text | Do | Why |
+|---|---|---|
+| Says which one it is: a name, a title | Wrap to two lines | Two cut names can look the same |
+| Helps, and its start is enough: a role, a preview | One line, cut at the end | The full text is one step away |
+| Differs at its end: files, paths, long emails | Cut in the middle | The end is what tells them apart |
+| Is compared or copied: amounts, dates, codes | Never cut | Half a number is a false number |
+
+Wherever you cut, the full value can be reached by keyboard and by touch too. A `title` alone does neither.
 
 **List before you fix**, then fix (step 5 of `SKILL.md`). Sort by **broken** (cannot do the task, or a false value), **ugly** (works, looks wrong) and **fragile** (holds now, by luck). List also what held, so that nobody tests it again.
 
