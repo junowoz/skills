@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: ledger-moves-too-much
+expected_outcome: |
+  What nobody needs stops moving, nothing that waited for it breaks, and the toast stays noticeable.
+context:
+  scaffold_script: place-files.sh

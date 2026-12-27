@@ -2,13 +2,17 @@
 // Finds weak interface text in components and locale files (English rules). It suggests; a person decides.
 // Usage: node check-copy.mjs <folder|file> [--json]     Exit 1 on an error, 2 when nothing was checked.
 // A .json, .js or .ts file with text in it is read when it is named directly, or when its name says it holds strings.
-import { readFileSync, readdirSync, statSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { extname, join } from "node:path";
 
 const args = process.argv.slice(2);
 const target = args.find((a) => !a.startsWith("--"));
 if (!target) {
   console.error("Usage: node check-copy.mjs <folder|file> [--json]");
+  process.exit(2);
+}
+if (!existsSync(target)) {
+  console.error(`Not found: ${target}`);
   process.exit(2);
 }
 
@@ -38,8 +42,11 @@ const RULES = [
 
 // Text between tags, and the attributes that people read or hear.
 function* markupStrings(source) {
-  for (const m of source.matchAll(/>([^<>{}]*[A-Za-z][^<>{}]*)</g)) yield { text: m[1], index: m.index + 1 };
-  for (const m of source.matchAll(/\b(?:aria-label|placeholder|title|label|alt)=(["'])(.*?)\1/g)) yield { text: m[2], index: m.index };
+  const page = source.replace(/<(script|style)\b[\s\S]*?<\/\1>/gi, (block) => block.replace(/[^\n]/g, " "));
+  // "{x}" stands for a value in the sentence, so that "Submit {name}" does not read as a bare "Submit".
+  for (const m of page.matchAll(/(?<!=)>([^<>{}]*[A-Za-z][^<>{}]*)([<{])/g)) yield { text: m[2] === "{" ? `${m[1]} {x}` : m[1], index: m.index + 1 };
+  for (const m of page.matchAll(/\}([^<>{};=]*[A-Za-z][^<>{};=]*)<\//g)) yield { text: `{x} ${m[1]}`, index: m.index + 1 };
+  for (const m of source.matchAll(/\b(?:aria-label|placeholder|title|label|alt)=\{?\s*(["'`])(.*?)\1/g)) yield { text: m[2], index: m.index };
   for (const m of source.matchAll(/\b(?:toast|alert|confirm|setError)[\w.]*\(\s*(["'`])(.*?)\1/g)) yield { text: m[2], index: m.index };
 }
 

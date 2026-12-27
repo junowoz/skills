@@ -1,14 +1,15 @@
 #!/usr/bin/env node
 // Cheap static checks for motion code. No dependencies, no network.
 // Usage: node check-motion.mjs <folder or file> [--json] [--max-ms 300]
-// Exit code 1 when an error is found. Warnings do not fail.
+// Exit 1 when an error is found, 2 when nothing was checked. Warnings do not fail.
 import { existsSync, lstatSync, readdirSync, readFileSync } from "node:fs";
 import { join, extname } from "node:path";
 
-const root = process.argv[2];
-const asJson = process.argv.includes("--json");
-const maxAt = process.argv.indexOf("--max-ms");
-const maxMs = maxAt === -1 ? 300 : Number(process.argv[maxAt + 1]);
+const args = process.argv.slice(2);
+const asJson = args.includes("--json");
+const maxAt = args.indexOf("--max-ms");
+const maxMs = maxAt === -1 ? 300 : Number(args[maxAt + 1]);
+const root = args.find((a, i) => !a.startsWith("--") && (maxAt === -1 || i !== maxAt + 1));
 if (!root || !(maxMs > 0)) {
   console.error("Usage: node check-motion.mjs <folder or file> [--json] [--max-ms 300]");
   process.exit(2);
@@ -18,9 +19,10 @@ if (!existsSync(root)) {
   process.exit(2);
 }
 
-const EXT = new Set([".css", ".ts", ".tsx", ".js", ".jsx", ".mjs", ".html", ".vue", ".svelte"]);
+const EXT = new Set([".css", ".scss", ".less", ".astro", ".ts", ".tsx", ".js", ".jsx", ".mjs", ".html", ".vue", ".svelte"]);
 const SKIP = new Set(["node_modules", ".git", "dist", "build", ".next", ".turbo", "coverage"]);
-const LAYOUT_PROPS = /\b(width|height|top|left|right|bottom|margin(?:-[a-z]+)?|padding(?:-[a-z]+)?|grid-template-(?:rows|columns))\b/;
+// The whole name, so that border-left-color and stroke-width do not match.
+const LAYOUT_PROPS = /^((min-|max-)?(width|height|inline-size|block-size)|top|left|right|bottom|inset(-[a-z-]+)?|margin(-[a-z-]+)?|padding(-[a-z-]+)?|(row-|column-)?gap|flex-basis|grid-template-(rows|columns))$/;
 
 function* walk(dir) {
   for (const name of readdirSync(dir)) {
@@ -36,6 +38,7 @@ function* walk(dir) {
 const findings = [];
 const add = (level, file, line, rule, msg) => findings.push({ level, file, line, rule, msg });
 
+let checkedFiles = 0;
 let animationFiles = 0;
 let reducedMotionSeen = false;
 
@@ -46,6 +49,8 @@ const joinDeclarations = (text) =>
 for (const file of lstatSync(root).isDirectory() ? walk(root) : [root]) {
   const text = joinDeclarations(readFileSync(file, "utf8"));
   const lines = text.split("\n");
+  checkedFiles++;
+  const usesMotion = /from ["'](motion|framer-motion)/.test(text);
 
   const animates =
     /@keyframes|\btransition\s*:|animation\s*:|from ["']motion|framer-motion|react-native-reanimated|withSpring|withTiming|\.animate\(/.test(text);
@@ -76,7 +81,7 @@ for (const file of lstatSync(root).isDirectory() ? walk(root) : [root]) {
     if (t && !/transition\s*:\s*all/.test(line)) {
       const props = t[1].split(",").map((s) => s.trim().split(/\s+/)[0]);
       for (const p of props) {
-        if (LAYOUT_PROPS.test(p) && !/^(opacity|transform|filter|clip-path|color|background-color)$/.test(p)) {
+        if (LAYOUT_PROPS.test(p)) {
           add("warn", file, n, "no-layout-transition", `Transition on '${p}' causes layout work each frame. Prefer transform, or a layout animation.`);
         }
       }
@@ -138,7 +143,21 @@ for (const file of lstatSync(root).isDirectory() ? walk(root) : [root]) {
         }
       }
     }
+    // The Motion library counts in seconds, Tailwind in milliseconds.
+    if (!/repeat|infinite|animate-spin/.test(line)) {
+      const seconds = usesMotion ? [...line.matchAll(/\bduration\s*:\s*(\d*\.?\d+)/g)].map((d) => parseFloat(d[1]) * 1000) : [];
+      const classes = [...line.matchAll(/(?<![\w-])duration-\[?(\d+)(?:ms\])?(?![\w-])/g)].map((d) => Number(d[1]));
+      for (const ms of [...seconds, ...classes]) {
+        if (ms > maxMs) add("warn", file, n, "long-duration", `${ms} ms is over the ${maxMs} ms ceiling for interface motion. Keep it only for a rare moment, and say why in a comment.`);
+      }
+    }
   });
+}
+
+// "Passed" in 0 files would read as a pass.
+if (!checkedFiles) {
+  console.error(`No style or component file was found in ${root}.`);
+  process.exit(2);
 }
 
 if (animationFiles > 0 && !reducedMotionSeen) {

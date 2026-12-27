@@ -18,4 +18,5 @@ jobs:
         env:
           PRIVATE_TERMS: ${{ secrets.PRIVATE_TERMS }}
       - run: node --test skills/design/design-polish-screen/scripts/test/ui-check.test.mjs skills/design/design-polish-screen/scripts/test/measure.test.mjs
+      - run: node --test scripts/checkers.test.mjs
       - run: find skills -name '*.mjs' -not -path '*/node_modules/*' -print0 | xargs -0 -n1 node --check

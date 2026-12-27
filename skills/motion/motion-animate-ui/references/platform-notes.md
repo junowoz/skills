@@ -52,4 +52,7 @@ React and your code run on one runtime, and Reanimated's worklets run on another
 - No hover: put the answer in press-in and the action in press-out. A small icon gets `hitSlop`.
 - Text can be twice as large. Measure heights with `onLayout`.
 - "Nothing happens": check the Worklets Babel plugin, `GestureHandlerRootView` at the root, and that the versions came from `npx expo install`.
+- Read and write a shared value only in worklets, handlers and effects. In a render it is a copy that never updates, and a second render writes it again.
+- A call from a worklet to your code goes through `scheduleOnRN` (`react-native-worklets`); `runOnJS` is the older name.
+- A sheet that is its own screen: the navigator's `formSheet`. Something that follows the keyboard: a library that reads its real position on each frame, not a guess at its time.
 - Judge by a release build on the slowest phone you support. The simulator and Expo Go say nothing about smoothness.

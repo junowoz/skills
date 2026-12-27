@@ -177,6 +177,7 @@ function main() {
     }
     default:
       console.log("Commands: sample-size, mde, duration, sample-size-mean, savings, r0, decompose, compare, selftest. See header of this file.");
+      process.exitCode = 2;
   }
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
