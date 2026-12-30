@@ -90,3 +90,7 @@ Names follow `area-verb-object`.
 ## License
 
 [MIT](LICENSE). Some video kits use Remotion, which has its own license for companies.
+
+## Checks
+
+There is no GitHub Actions. Before a pull request run `bash scripts/check.sh`.
