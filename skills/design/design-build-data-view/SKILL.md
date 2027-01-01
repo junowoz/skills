@@ -4,6 +4,7 @@ description: "Design, build or fix a view with a lot of data: tables, grids, lon
 license: MIT
 metadata:
   author: junowoz
+  summary: "Tables, long lists, charts, bulk actions, canvases"
 ---
 
 # Build a data view

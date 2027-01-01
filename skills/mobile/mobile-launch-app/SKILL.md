@@ -4,6 +4,7 @@ description: "Take an iOS and Android app from code to store release (Expo and R
 license: MIT
 metadata:
   author: junowoz
+  summary: "Takes an app from build to release"
 ---
 
 # Launch a mobile app

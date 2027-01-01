@@ -4,6 +4,7 @@ description: "Test a web screen the way people really get it (many widths, touch
 license: MIT
 metadata:
   author: junowoz
+  summary: "Tries to break a screen with real use: long data, sizes, states"
 ---
 
 # Test the screen

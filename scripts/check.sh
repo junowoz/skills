@@ -4,6 +4,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 node scripts/check-skills.mjs
+node scripts/build.mjs --check
 node --test skills/design/design-polish-screen/scripts/test/ui-check.test.mjs skills/design/design-polish-screen/scripts/test/measure.test.mjs
-node --test scripts/checkers.test.mjs
+node --test scripts/checkers.test.mjs scripts/repository.test.mjs
 find skills -name '*.mjs' -not -path '*/node_modules/*' -print0 | xargs -0 -n1 node --check

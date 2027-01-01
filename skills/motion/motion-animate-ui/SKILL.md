@@ -4,27 +4,32 @@ description: "Decide, build, fix and review motion in an app or website: whether
 license: MIT
 metadata:
   author: junowoz
+  summary: "Decides, builds, fixes and reviews interface motion, with recipes for common interactions"
 ---
 
 # Animate the interface
 
 Motion is there to answer a question the person has: Did it hear me? Where did that go? What changed? When there is no question, there is no animation. That is a good result, not a missing one.
 
-For work in the junowoz identity, durations, curves and springs come from the `junowoz/design` repository (`packages/tokens/src/motion.tokens.json`). In another project its own tokens win. The numbers here are for projects that have none. They are our starting values, so tune them by eye.
+The project's own motion tokens win. The numbers here are for projects that have none. They are our starting values, so tune them by eye.
 
 ## Pick the job
 
-| Job | Do | Read |
-|---|---|---|
-| Animate something new | The six decisions below, then build | the recipe, if one fits, and `references/interruption.md` |
-| "It feels slow" | Find the wait, then shorten or hide it | `references/timing.md` |
-| "It jumps", "clicks are ignored" | Interrupt it halfway and fix the cause | `references/interruption.md` |
-| Several things move | Give each one a role | `references/groups.md` |
-| Drag, swipe, sheet, hold | Finger first, physics after | `references/gestures.md` |
-| "It stutters" | Find what each frame costs | `references/smoothness.md` |
-| "Too much moves", take motion out | Put each one on trial, then cut without breaking what waited for it | `references/remove.md` |
-| "What is this effect called?" | Give the name, and the closest other one | `references/names.md` |
-| Review a change or a whole app | Findings with file and line | `references/review.md` |
+| Job | Do | Read | Edits code |
+|---|---|---|---|
+| Animate something new | The six decisions below, then build | the recipe, if one fits, and `references/interruption.md` | Yes |
+| "It feels slow" | Find the wait, then shorten or hide it | `references/timing.md` | Yes |
+| "It jumps", "clicks are ignored" | Interrupt it halfway and fix the cause | `references/interruption.md` | Yes |
+| Several things move | Give each one a role | `references/groups.md` | Yes |
+| Drag, swipe, sheet, hold | Finger first, physics after | `references/gestures.md` | Yes |
+| "It stutters" | Find what each frame costs | `references/smoothness.md` | Yes, after the cause is measured |
+| "Too much moves", take motion out | Put each one on trial, then cut without breaking what waited for it | `references/remove.md` | Yes, and only takes away |
+| "What is this effect called?" | Give the name, and the closest other one | `references/names.md` | No |
+| Review a change or a whole app | Findings with file and line | `references/review.md` | No, unless they ask for the fixes |
+
+Say which job you picked in one line and start. When "the motion feels wrong" could mean too much, too little or badly built, look at the screen first. Ask one question only if that does not settle it.
+
+**A whole app, in this order:** take out, review what stays, fix what jumps, fix what stutters, and only then add. *Why:* nobody should tune an animation that is about to go, and a new one hides the faults of the old ones.
 
 ## The six decisions, in order
 

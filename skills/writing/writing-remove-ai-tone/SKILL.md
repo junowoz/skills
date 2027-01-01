@@ -4,6 +4,7 @@ description: "Find and remove the marks of machine-written text: padding, invent
 license: MIT
 metadata:
   author: junowoz
+  summary: "Makes a text sound like a person wrote it"
 ---
 
 # Remove the AI tone

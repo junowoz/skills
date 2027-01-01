@@ -4,6 +4,7 @@ description: "Diagnose, design, write, build and review paywalls and the onboard
 license: MIT
 metadata:
   author: junowoz
+  summary: "Designs and reviews a paywall, with its numbers"
 ---
 
 # Paywall and onboarding design

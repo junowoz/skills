@@ -4,6 +4,7 @@ description: "Walk an owner through every Apple account and App Store Connect st
 license: MIT
 metadata:
   author: junowoz
+  summary: "Sets up an Apple Developer account, agreements, tax and signing"
 ---
 
 # Set up the App Store account

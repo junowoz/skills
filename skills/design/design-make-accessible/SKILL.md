@@ -4,6 +4,7 @@ description: "Build, fix or review an interface so that people can use it with a
 license: MIT
 metadata:
   author: junowoz
+  summary: "Keyboard, focus, screen reader, forms, zoom, against WCAG 2.2 AA"
 ---
 
 # Make it accessible

@@ -4,13 +4,14 @@ description: "Set up, fix or review the type and color of an interface: size sca
 license: MIT
 metadata:
   author: junowoz
+  summary: "Type scale, color roles, dark mode, measured contrast"
 ---
 
 # Set type and color
 
 Type and color say what matters before a word is read. Both fail in the same way: too many values, each picked by eye, none with a job. So give each value a job and keep the set small.
 
-For work in the junowoz identity, fonts, weights, sizes and colors come from the `junowoz/design` repository (values in `packages/tokens/src`). If you cannot read it, ask and do not guess a value. Elsewhere, use the project's own tokens and notation. This skill is about how they are built and used, and it does not choose a brand.
+Use the project's own tokens and notation. If it has a design system that you cannot read, ask and do not guess a value. This skill is about how they are built and used, and it does not choose a brand.
 
 ## Look before you change
 

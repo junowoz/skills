@@ -4,6 +4,7 @@ description: "Edit a recording of a person into a finished vertical video: choos
 license: MIT
 metadata:
   author: junowoz
+  summary: "Turns a recording into a finished video"
 ---
 
 # Edit a recording

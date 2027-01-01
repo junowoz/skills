@@ -44,7 +44,7 @@ The best cases are real requests that went wrong. Do not put the answer in the r
 node scripts/check-skills.mjs
 ```
 
-Names, descriptions, broken links, emails, secrets and private words. It runs on each pull request.
+Names, descriptions, broken links, the changelog, emails, secrets, hidden characters and private words. Run all the checks with `bash scripts/check.sh`.
 
 ## A run, as an example
 

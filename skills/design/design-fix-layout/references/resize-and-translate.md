@@ -1,6 +1,6 @@
-# When the layout has to give way, and when it must not move
+# When the layout has to give way
 
-Two promises: the layout survives any width, text and language, and nothing moves that the person did not move.
+The layout survives any width, text and language. Content that jumps by itself: `layout-shift.md`.
 
 ## Say who shrinks
 
@@ -32,27 +32,6 @@ What is hidden leaves a sign: part of the next card, a count, an arrow.
 - Use `margin-inline-start` and `inset-inline-end`, not left and right, so that the page can mirror.
 - The order in the code is the order on screen. `order` and `row-reverse` confuse the keyboard.
 - Mirror arrows that mean forward. Do not mirror a play button, a clock or a logo.
-
-## Nothing moves by itself
-
-A jump makes people press the wrong thing. Movement is fine when it answers a tap at once. It is a fault when data, a font or a banner causes it.
-
-| What arrives late | Keep its place |
-|---|---|
-| Image, video | `width` and `height`, or `aspect-ratio` |
-| Font | A fallback adjusted with `size-adjust` |
-| List, card | Skeleton with the real size and count |
-| Banner, notice | Reserve the space, or lay it over the page |
-| Error below a field | Reserve one line |
-| Number that changes | `tabular-nums` and room for one more digit |
-| "Save" becomes "Saving" | Both labels in one grid cell; the longer sets the width |
-| Bold on the active tab | Reserve the bold width, or mark it another way |
-| Scrollbar | `scrollbar-gutter: stable` |
-| Older messages on top | Hold the scroll position |
-
-Do not hide the jump with a fade. The place was still unknown.
-
-**Measure**: load with an empty cache, a slow connection and a slow CPU, at 390 and 1280. A `PerformanceObserver` for `layout-shift` lists what moved, and a recording shows what it misses. Then use the page: send a form with errors, copy, change a filter, wait for a notice.
 
 ## Compute the breakpoint
 

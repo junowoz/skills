@@ -4,6 +4,7 @@ description: "Turn the corrections a person makes while working with an agent in
 license: MIT
 metadata:
   author: junowoz
+  summary: "Turns your corrections into rules, in the right place"
 ---
 
 # Learn from corrections

@@ -4,6 +4,7 @@ description: "Make a video from scratch with animation: an idea, a script, a voi
 license: MIT
 metadata:
   author: junowoz
+  summary: "Makes an animated video that explains an idea"
 ---
 
 # Animate an explainer
@@ -27,7 +28,7 @@ You need three things. Ask for what is missing in one message.
 
 1. **The one idea**: what the viewer understands at the end, in one sentence.
 2. **The voice**: a recording, or permission to use a synthetic voice for a draft. Never clone a voice without its owner's yes.
-3. **The brand**: colors, fonts, logo. For the junowoz identity, read `junowoz/design`. With no brand, the neutral one in `kit/brands/example` works.
+3. **The brand**: colors, fonts, logo. Take them from the project's design system if there is one. With no brand, the neutral one in `kit/brands/example` works.
 
 Every number, quote and name in the video comes from the person or from a source you read, and goes into `brief.md` with that source. *Why:* a video is hard to correct after it is posted. A curve that only illustrates has no axis values, so nobody reads it as data.
 

@@ -4,6 +4,7 @@ description: "Make CI, pre-merge checks, a release script or a merge queue fast 
 license: MIT
 metadata:
   author: junowoz
+  summary: "Makes CI faster and keeps what it protects"
 ---
 
 # Speed up CI

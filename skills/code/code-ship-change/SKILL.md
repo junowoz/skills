@@ -4,6 +4,7 @@ description: "Take a code change from idea to merged and watched: size it, write
 license: MIT
 metadata:
   author: junowoz
+  summary: "Takes a change from request to a reviewed pull request"
 ---
 
 # Ship a change

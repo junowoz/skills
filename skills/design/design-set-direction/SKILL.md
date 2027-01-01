@@ -1,16 +1,17 @@
 ---
 name: design-set-direction
-description: "Decide how a new screen, flow or product should work and feel before it is built: what comes first, what waits, which reference to learn from, what makes it recognizable, and which of several prototypes to keep. Use it when someone says 'design this', 'new screen', 'new app', 'redesign', 'give me options', 'make it feel premium', 'it looks generic', 'prototype', 'direção de design', 'cria a tela', 'redesenha', 'ficou genérico' or 'rediseña'. To finish a screen that exists, use design-polish-screen."
+description: "Decide how a new screen, flow or product should work and feel before it is built: what comes first, what waits, which reference to learn from, what makes it recognizable, and which of several prototypes to keep. Use it when someone says 'design this', 'new screen', 'new app', 'redesign', 'give me options', 'make it feel premium', 'it looks generic', 'prototype', 'direção de design', 'cria a tela', 'redesenha', 'ficou genérico' or 'rediseña', and when someone asks 'how do other products solve this' or 'which library should we use'. To finish a screen that exists, use design-polish-screen."
 license: MIT
 metadata:
   author: junowoz
+  summary: "Decides what a new screen is for, what comes first, and what to learn from others"
 ---
 
 # Set the direction
 
 A generic screen is usually a screen where nobody decided anything. The style comes last. First come one person, one job, and a clear idea of what may wait.
 
-For work in the junowoz identity, the look (type, color, radius, components, motion) comes from the `junowoz/design` repository (values in `packages/tokens/src`, components in `packages/ui`). This skill decides what to build with it.
+If the project has a design system, the look (type, color, radius, components, motion) comes from there. This skill decides what to build with it.
 
 ## 1. Say it in one sentence
 
@@ -37,7 +38,9 @@ List everything the screen could show. Put each in one group:
 
 ## 3. Learn from references
 
-Find three to five products that solved **this problem**, one of them from another field. For each write what it solves and what you would not take. `references/research.md`.
+Find three to five products that solved **this problem**, one of them from another field. For each write what it solves and what you would not take. When research is all they asked for, answer with one recommendation, or with a brief that another agent can build from. `references/research.md`.
+
+When the answer depends on a hard part, such as a date picker or drag and drop, decide whether to build or install it before you draw it: `references/build-or-install.md`.
 
 - Bad: "Make it like Linear."
 - Good: "Linear shows a change before the server confirms it. For reminders we do the same, with Undo."

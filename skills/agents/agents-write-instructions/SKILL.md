@@ -1,9 +1,10 @@
 ---
 name: agents-write-instructions
-description: "Write and prune instructions for coding agents: AGENTS.md, CLAUDE.md, GEMINI.md, task prompts, review files, hooks, deny rules and CI checks, plus the choice of model and effort. Use it when someone says 'improve my CLAUDE.md', 'write AGENTS.md', 'write a prompt for a long task', 'which model should I use', 'set up agent review', 'melhore o CLAUDE.md', 'escreva um prompt', 'qual modelo usar', 'poda el CLAUDE.md' or 'mejora el prompt', and before a long unattended run. To turn a correction into a rule, use agents-learn-corrections. Not for ordinary coding."
+description: "Write and prune instructions for coding agents: AGENTS.md, CLAUDE.md, GEMINI.md, task prompts, review files, skills, hooks, deny rules and CI checks, plus the choice of model and effort. Use it when someone says 'improve my CLAUDE.md', 'write AGENTS.md', 'write a prompt for a long task', 'write a skill', 'we have too many skills', 'which model should I use', 'set up agent review', 'melhore o CLAUDE.md', 'escreva um prompt', 'qual modelo usar', 'poda el CLAUDE.md' or 'mejora el prompt', and before a long unattended run. To turn a correction into a rule, use agents-learn-corrections. Not for ordinary coding."
 license: MIT
 metadata:
   author: junowoz
+  summary: "Writes and trims `CLAUDE.md`, `AGENTS.md`, prompts and skills"
 ---
 
 # Write instructions for agents
@@ -20,7 +21,7 @@ Ask: if the agent gets this wrong once, can I undo it?
 |---|---|
 | Yes, easily | One sentence in the instruction file with its reason, or nothing |
 | No (lost work, leaked secret, merge, deploy, message sent) | A deny rule, hook or CI check, plus one sentence that says why, so the agent does not route around the block |
-| It is a procedure of several steps | A skill |
+| It is a procedure of several steps | A skill (`references/write-a-skill.md`) |
 | A formatter, linter or type checker can enforce it | That tool, not prose |
 
 - Bad: `NEVER force push!!!` in a file, and nothing else.
@@ -105,6 +106,7 @@ Long sessions are summarized, and details get lost. A limit that must survive be
 ## Files
 
 - `references/pruning.md`: what to delete, keep and convert.
+- `references/write-a-skill.md`: when a skill is worth it, how it starts, when to merge or delete one.
 - `references/task-prompt.md`: prompt template and example.
 - `references/verification.md`: check script, Stop hook, deny rules, acceptance tests.
 - `references/review-template.md`: brief for a reviewer.
