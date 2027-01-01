@@ -74,3 +74,7 @@ the screen. Re-run the audit after each fix.
 | Submit greyed out with no reason | Keep it enabled; on press, show the error beside each field and focus the first one |
 | Submit can be pressed twice | Disable it only while the request runs, and change the label ("Saving") |
 | Recommended option looks like the others | Use the system's accent surface consistently wherever that option appears |
+
+## Rule 11 — nothing moves by itself
+
+The fix for each thing that arrives late is in `layout-shift.md`.

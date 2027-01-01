@@ -4,6 +4,7 @@ description: "Write or review the words inside a product: buttons, labels, error
 license: MIT
 metadata:
   author: junowoz
+  summary: "Buttons, errors, confirmations, empty states, dates and plurals"
 ---
 
 # Write interface copy

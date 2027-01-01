@@ -4,11 +4,10 @@
 // Private words (clients, companies) stay out of this public file: put them, separated by commas,
 // in the PRIVATE_TERMS environment variable, or one per line in .private-terms (ignored by git).
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
-import { basename, dirname, extname, join, relative } from "node:path";
-import { fileURLToPath } from "node:url";
+import { spawnSync } from "node:child_process";
+import { basename, extname, join, relative } from "node:path";
+import { AREAS, readChangelog, readSkills, root } from "./lib.mjs";
 
-const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-const skillsDir = join(root, "skills");
 const TEXT = new Set([".md", ".mjs", ".js", ".ts", ".tsx", ".py", ".json", ".yaml", ".yml", ".sh", ".html", ".css", ".txt", ".toml"]);
 const problems = [];
 const report = (path, message) => problems.push(`${relative(root, path)}: ${message}`);
@@ -22,30 +21,23 @@ function* walk(dir) {
   }
 }
 
-const folders = readdirSync(skillsDir)
-  .map((area) => join(skillsDir, area))
-  .filter((path) => statSync(path).isDirectory())
-  .flatMap((area) => readdirSync(area).map((name) => join(area, name)))
-  .filter((path) => statSync(path).isDirectory());
-const names = new Set(folders.map((path) => basename(path)));
-const areas = [...new Set(folders.map((path) => basename(dirname(path))))];
+const skills = readSkills();
+const folders = skills.map((skill) => skill.folder);
+const names = new Set(skills.map((skill) => skill.name));
+const areas = [...new Set(skills.map((skill) => skill.area))];
+for (const area of areas) if (!AREAS[area]) report(join(root, "skills", area), "is a new area: add it to AREAS in scripts/lib.mjs");
 
-for (const folder of folders) {
-  const name = basename(folder);
-  const area = basename(dirname(folder));
-  const file = join(folder, "SKILL.md");
-  if (!existsSync(file)) {
+for (const { name, area, folder, file, text, title, description, summary } of skills) {
+  if (text === null) {
     report(folder, "has no SKILL.md");
     continue;
   }
-  const text = readFileSync(file, "utf8");
-  const head = /^---\n([\s\S]*?)\n---\n/.exec(text)?.[1] ?? "";
-  if (/^name: (.+)$/m.exec(head)?.[1] !== name) report(file, "name must be the folder name");
+  if (title !== name) report(file, "name must be the folder name");
   if (!name.startsWith(`${area}-`)) report(file, `name must start with its area, "${area}-"`);
   // Without quotes, a ": " in the text breaks the YAML and installers skip the skill in silence.
-  const description = /^description: "([^"]*)"$/m.exec(head)?.[1];
   if (!description) report(file, "description must be on one line, in double quotes, with no double quotes inside");
   else if (description.length > 1024) report(file, `description has ${description.length} characters, the limit is 1024`);
+  if (!summary) report(file, "has no summary in its metadata, the line that the README shows");
   if (text.split("\n").length > 500) report(file, "over 500 lines: move detail to references/");
   if (!existsSync(join(folder, "examples"))) report(folder, "has no examples/");
 
@@ -64,8 +56,38 @@ for (const folder of folders) {
   }
 }
 
-const readme = readFileSync(join(root, "README.md"), "utf8");
-for (const name of names) if (!readme.includes(`\`${name}\``)) report(join(root, "README.md"), `does not list ${name}`);
+const logFile = join(root, "CHANGELOG.md");
+const log = readChangelog(readFileSync(logFile, "utf8"));
+for (const [i, entry] of log.entries()) {
+  if (!entry.date) report(logFile, `"${entry.heading}" must look like "2027-01-31: What changed"`);
+  if (!entry.skills) report(logFile, `"${entry.heading}" has no line "Skills: ..."`);
+  if (i && entry.date > log[i - 1].date) report(logFile, `"${entry.heading}" is newer than the entry above it`);
+}
+// An old entry may name a skill that is gone. The newest one may not.
+for (const name of log[0]?.skills ?? []) if (!names.has(name)) report(logFile, `the newest entry names ${name}, which does not exist`);
+
+// A skill that changed since main needs a mention in what was added to the changelog.
+const git = (...args) => spawnSync("git", args, { cwd: root, encoding: "utf8", maxBuffer: 1e8 });
+const base = git("merge-base", "HEAD", "origin/main").stdout.trim();
+const notes = [];
+if (!base) notes.push("The changelog was not compared with main: there is no origin/main here.");
+else {
+  const before = readChangelog(git("show", `${base}:CHANGELOG.md`).stdout ?? "");
+  const told = new Set(
+    log.filter((entry) => !before.some((old) => old.heading === entry.heading && `${old.skills}` === `${entry.skills}`)).flatMap((entry) => entry.skills ?? []),
+  );
+  const changed = `${git("diff", "--name-only", base, "--", "skills").stdout}${git("ls-files", "--others", "--exclude-standard", "--", "skills").stdout}`.split("\n");
+  const silent = new Set();
+  for (const path of changed.filter((p) => p && !p.includes("/evals/"))) {
+    const [, , name] = path.split("/");
+    if (!names.has(name) || told.has(name)) continue;
+    // The summary is only the line of the README.
+    const plain = (text) => text.replace(/^  summary: .*\n/m, "");
+    if (path.endsWith("/SKILL.md") && plain(git("show", `${base}:${path}`).stdout) === plain(readFileSync(join(root, path), "utf8"))) continue;
+    silent.add(name);
+  }
+  for (const name of silent) report(logFile, `does not say what changed in ${name}`);
+}
 
 const listFile = join(root, ".private-terms");
 const privateTerms = [
@@ -75,6 +97,10 @@ const privateTerms = [
 const SAFE_MAIL = /@([\w-]+\.)*(example(\.(com|org|net))?|acme\.com|users\.noreply\.github\.com|anthropic\.com)$/i;
 const SECRETS = [
   [/\b(sk|rk)_live_\w{8,}|\bghp_\w{20,}|\bAKIA[0-9A-Z]{16}\b|-----BEGIN [A-Z ]*PRIVATE KEY/, "looks like a secret"],
+  [/\b(curl|wget)\b[^\n|]*\|\s*(sudo\s+)?(ba|z)?sh\b/, "pipes a download into a shell"],
+  // Invisible characters can carry orders that only the agent reads. The joiner inside an emoji is fine.
+  [/[\u200B\u200E\u200F\u202A-\u202E\u2060-\u2064\u2066-\u2069\u{E0000}-\u{E007F}]/u, "has a hidden character"],
+  [/\bjunowoz\/(?!skills\b)[\w-]+/, "names another repository of the owner"],
   [/(\/Users\/|C:\\Users\\)(?!you\b|name\b|me\b)\w+/, "has a personal path"],
 ];
 for (const path of walk(root)) {
@@ -94,3 +120,4 @@ if (problems.length) {
   process.exit(1);
 }
 console.log(`${names.size} skills checked, no problems.${privateTerms.length ? "" : " No list of private terms was given."}`);
+for (const note of notes) console.log(note);

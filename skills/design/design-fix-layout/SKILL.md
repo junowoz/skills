@@ -1,9 +1,10 @@
 ---
 name: design-fix-layout
-description: "Measure and fix the layout of a UI screen in pixels: alignment, row heights, shared edges, empty gaps, overflow and wrapping, on desktop, the real window width and phone. Use it whenever you build, change or review a screen, page, top bar, sidebar, form, card row, stepper, dashboard or dialog, and before saying UI work is done, even if the person only says 'it looks off', 'misaligned', 'too much empty space', 'fix the layout', 'align this', 'make it cohesive', 'está desalinhado', 'tem espaço vazio demais' or 'está desalineado'. It fixes the code and measures again until the screen is clean. For touch, slow network and extreme data use design-test-screen; for a full polish use design-polish-screen."
+description: "Measure and fix the layout of a UI screen in pixels: alignment, row heights, shared edges, empty gaps, overflow, wrapping and content that jumps, on desktop, the real window width and phone. Use it whenever you build, change or review a screen, page, top bar, sidebar, form, card row, stepper, dashboard or dialog, and before saying UI work is done, even if the person only says 'it looks off', 'misaligned', 'too much empty space', 'fix the layout', 'align this', 'make it cohesive', 'the page jumps while it loads', 'layout shift', 'está desalinhado', 'tem espaço vazio demais' or 'está desalineado'. It fixes the code and measures again until the screen is clean. For touch, slow network and extreme data use design-test-screen; for a full polish use design-polish-screen."
 license: MIT
 metadata:
   author: junowoz
+  summary: "Finds and fixes alignment, spacing, overflow and content that jumps, with measurements"
 ---
 
 # Fix the layout
@@ -19,17 +20,19 @@ Files:
 - `scripts/run-audit.js`: measures a URL or file at several widths (headless Chromium).
 - `scripts/audit.js`: the same checks inside a browser you already control.
 - `references/fix-playbook.md`: the standard fix for each kind of issue.
+- `scripts/find-shifts.js`: lists what moves by itself while the page loads and after a click.
+- `references/layout-shift.md`: why content jumps, and how to keep its place.
 - `references/grid-theory.md`: the reasoning and numbers behind the rules (Josef
   Müller-Brockmann's *Grid Systems in Graphic Design* and the rules derived from it),
   with one default for every point where the sources disagree.
-- `references/resize-and-translate.md`: who shrinks, where to break, other languages, and content
-  that jumps while the page loads.
+- `references/resize-and-translate.md`: who shrinks, where to break, and other languages.
 - `references/case-file.md`: real failures and the measurement that exposed each one;
   skim it before a review so you know what to look for.
 - `examples/before-after.md`: three small defects with bad and good code.
 - `assets/expect-row-aligned.ts`: rule 1 and 9 as a Playwright test helper.
 
-**Where the numbers come from.** Read the project's tokens and design-system docs first; they win over every default here. For work in the junowoz identity, the source is the `junowoz/design` repository: read its spacing, type and control sizes there and do not copy them into this skill or into a screen, because two copies drift apart. If you cannot open it, say so and use the project's tokens. The rules
+**Where the numbers come from.** Read the project's tokens and design-system docs first; they win over every default here. Use the token and not its value in a screen, because two copies drift apart. If the
+project has a design system that you cannot open, say so and do not guess its values. The rules
 are about relationships (same height, same edge, whole units), not about one scale.
 
 ## Default mode: fix, then prove it
@@ -42,7 +45,8 @@ with a list. On every run:
    code: token first, then the shared component, then the screen.
 3. Measure again. Repeat until every width is clean (stop after 5 rounds and report
    what is left and why).
-4. Check rules 6, 7, 8 and 10 by reading the screen, and fix those too.
+4. Check rules 6, 7, 8 and 10 by reading the screen, rule 11 with `scripts/find-shifts.js`
+   when something loads late, and fix those too.
 5. Run the project's own checks for what you touched (type-check, lint, the tests
    that cover the screen) before saying it is done.
 
@@ -117,6 +121,11 @@ reason, cannot be focused by keyboard in most browsers, and leaves people guessi
 field is wrong. Highlighting a recommended option is done with
 the system's accent surface, consistently wherever that option appears.
 
+### 11. Nothing moves by itself
+Content that loads late has its place from the first paint. Only an answer to a tap may move
+things, and at once. *Why:* the person was already reaching for a button, and a page that
+shifts by 40 px puts another one under the finger.
+
 ## Workflow
 
 1. **Before designing**, read the project's tokens and layout docs, then decide the
@@ -131,7 +140,7 @@ the system's accent surface, consistently wherever that option appears.
    Also audit any state that changes layout: empty, filled, error, the other mode/tab.
 4. **Fix** each issue in the code with the standard fix in
    `references/fix-playbook.md`, in this order: token → shared component → screen.
-   Re-run the audit until every row is clean, then check rules 6–8 and 10 by hand.
+   Re-run the audit until every row is clean, then check rules 6–8 and 10 by hand and rule 11 with its script.
    Report the before/after table at the end, not instead of fixing.
 5. **Lock it in**: when a rule matters for a screen, add an E2E check with
    `assets/expect-row-aligned.ts`, and record project-specific rules in the project's
@@ -190,7 +199,15 @@ Audit in a separate tab if the user is using the browser, and delete any file yo
 copied into the app afterwards.
 
 The audit covers rules 1–5 and 9. Rules 6, 7, 8 and 10 need a read of the screen:
-check them by hand against the list above.
+check them by hand against the list above. Rule 11 has its own script, because a page
+that stands still when you measure it may have jumped while it loaded:
+
+```bash
+node scripts/find-shifts.js http://localhost:3000/page --click "#filter"
+```
+
+Run it on a page that loads data, fonts or images late. It uses a slow connection and an empty
+cache. `--click` presses for real, so point it at demo data.
 
 ## Output format
 

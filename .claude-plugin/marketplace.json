@@ -1,0 +1,90 @@
+{
+  "name": "junowoz",
+  "owner": {
+    "name": "junowoz"
+  },
+  "description": "Skills for coding agents, one plugin for each kind of work",
+  "plugins": [
+    {
+      "name": "junowoz-design",
+      "description": "Design: build data view, fix layout, make accessible, polish screen, set direction, set type and color, test screen",
+      "source": "./skills/design",
+      "skills": [
+        "./"
+      ],
+      "license": "MIT"
+    },
+    {
+      "name": "junowoz-motion",
+      "description": "Motion: animate ui",
+      "source": "./skills/motion",
+      "skills": [
+        "./"
+      ],
+      "license": "MIT"
+    },
+    {
+      "name": "junowoz-writing",
+      "description": "Writing: remove ai tone, write interface copy",
+      "source": "./skills/writing",
+      "skills": [
+        "./"
+      ],
+      "license": "MIT"
+    },
+    {
+      "name": "junowoz-product",
+      "description": "Product: design paywall",
+      "source": "./skills/product",
+      "skills": [
+        "./"
+      ],
+      "license": "MIT"
+    },
+    {
+      "name": "junowoz-code",
+      "description": "Code: improve codebase, prepare launch, ship change, speed up ci",
+      "source": "./skills/code",
+      "skills": [
+        "./"
+      ],
+      "license": "MIT"
+    },
+    {
+      "name": "junowoz-mobile",
+      "description": "Mobile: launch app",
+      "source": "./skills/mobile",
+      "skills": [
+        "./"
+      ],
+      "license": "MIT"
+    },
+    {
+      "name": "junowoz-app-store",
+      "description": "App Store: set up account",
+      "source": "./skills/app-store",
+      "skills": [
+        "./"
+      ],
+      "license": "MIT"
+    },
+    {
+      "name": "junowoz-agents",
+      "description": "Agents: close session, learn corrections, work alone, write instructions",
+      "source": "./skills/agents",
+      "skills": [
+        "./"
+      ],
+      "license": "MIT"
+    },
+    {
+      "name": "junowoz-video",
+      "description": "Video: animate explainer, edit recording",
+      "source": "./skills/video",
+      "skills": [
+        "./"
+      ],
+      "license": "MIT"
+    }
+  ]
+}

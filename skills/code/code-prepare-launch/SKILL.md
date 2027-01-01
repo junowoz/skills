@@ -4,6 +4,7 @@ description: "Take a project from 'mostly works' to ready to publish in one cont
 license: MIT
 metadata:
   author: junowoz
+  summary: "Checks a product before launch"
 ---
 
 # Prepare the launch

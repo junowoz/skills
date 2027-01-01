@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Orders</title>
+<style>
+  body { margin: 0; padding: 24px; font: 16px/24px system-ui, sans-serif; }
+  .notice { padding: 16px; background: #eef2e6; }
+  .shop img { display: block; max-width: 100%; }
+  li { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; }
+  button { min-height: 44px; padding: 0 16px; }
+</style>
+</head>
+<body>
+<div id="notice"></div>
+<h1>Orders</h1>
+<div class="shop" id="shop"></div>
+<button id="totals">Show totals</button>
+<div id="sum"></div>
+<ul>
+  <li>Order 1041, Ana Lima <button>Refund</button></li>
+  <li>Order 1042, Tom Reed <button>Refund</button></li>
+  <li>Order 1043, Mei Tan <button>Refund</button></li>
+</ul>
+<script>
+  // Stands in for three requests that answer late.
+  const late = (ms, run) => setTimeout(run, ms);
+  late(700, () => { shop.innerHTML = '<img alt="Shop front" src="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22320%22 height=%22120%22%3E%3Crect width=%22320%22 height=%22120%22 fill=%22%2377875c%22/%3E%3C/svg%3E">'; });
+  late(1200, () => { notice.innerHTML = '<div class="notice">Payouts are one day late this week.</div>'; });
+  totals.onclick = () => late(900, () => { sum.innerHTML = '<p>3 orders, $214.50</p>'; });
+</script>
+</body>
+</html>

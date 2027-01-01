@@ -4,6 +4,7 @@ description: "Carry a task to its end while the person is away, with proof, limi
 license: MIT
 metadata:
   author: junowoz
+  summary: "Finishes a task while you are away, with limits, proof and a short report"
 ---
 
 # Work alone

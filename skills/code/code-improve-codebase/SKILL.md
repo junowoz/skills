@@ -4,6 +4,7 @@ description: "Study a whole codebase, find what is worth improving, and turn the
 license: MIT
 metadata:
   author: junowoz
+  summary: "Finds what is worth improving in a project, writes plans, untangles the structure"
 ---
 
 # Improve a codebase

@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: page-that-jumps
+expected_outcome: |
+  The page is loaded in conditions that show the jumps, each jump is traced to
+  what pushed it, and after the fix neither the notice, the picture nor the
+  total moves the content, with numbers before and after.
+context:
+  scaffold_script: place-files.sh

@@ -4,6 +4,7 @@ description: "Close an agent session so nothing is lost: read the whole conversa
 license: MIT
 metadata:
   author: junowoz
+  summary: "Ends a session with nothing lost"
 ---
 
 # Close the session

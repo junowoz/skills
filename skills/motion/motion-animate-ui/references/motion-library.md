@@ -2,6 +2,17 @@
 
 Read the current documentation at motion.dev before you use a function you are not sure of. These are the points that cause most faults.
 
+**First read the installed version** in the lockfile, because what runs outside the busy thread changed (changelog read 2027-01-01):
+
+| Version | `x`, `y`, `scaleX` and the like | For motion while the page is busy |
+|---|---|---|
+| Before 14.2 | Run in script, so they stutter when the thread is busy | Animate the whole string, `transform: "translateX(40px)"`, or use CSS |
+| 14.2 and later | Hardware accelerated | Write `x` and `y`. 14.3.1 and 14.8 fixed elements that vanished or stayed at their start, so take the newest 14 |
+| 14.7.1 and later | Return to script when a layout animation interrupts them | Do not mix `layout` with them on one element if it must stay smooth |
+| 15 | The library decides by itself when to accelerate | Measure before you work around it |
+
+- Bad: rewriting every `x` as a `transform` string in a project on 14.9. It was the cure for a fault that version does not have.
+
 | You see | Cause | Do |
 |---|---|---|
 | Everything animates when the page loads | `initial` runs on first render | `initial={false}` on `AnimatePresence` or the element |

@@ -1,5 +1,7 @@
 # Look at how others solved it
 
+Start from the decision it must settle: "Does the filter open beside the list or over it?" Read what the project already fixes (its components, its devices, how often people do this). Without a decision, research ends as a pile of pictures.
+
 ## Search for the problem, not the style
 
 "How do apps ask for money politely" gives ideas. "Clean finance UI" gives pictures that look alike. Prefer shipped products to concept shots: a concept never had to handle an error.
@@ -29,6 +31,22 @@ If the platform has its own (glass, blur, elevation), it means something: what f
 ## Stop
 
 After five references, or when two say the same. Finish with three sentences: what they all do, where they differ, and what none of them does for our person. The last one is often the direction.
+
+## Answer with a decision
+
+When research is the whole request, the answer comes first and the evidence after:
+
+1. **Do this**: two to four sentences that someone could build from. One recommendation, not three options. A list gives the work back to the person who asked.
+2. **Why**: at most six findings, each with its source and seen, read in the code, or reported.
+3. **Leave out**: what others do and we should not, with the reason.
+4. **Not known**: what you could not see, and what only a prototype can settle.
+
+Do not change the project's code during research, and keep pictures of other products out of its repository.
+
+**A brief for another agent**, if they ask for one, stays under a page: the goal and for whom, the decisions with their reasons, the files to start from, what must not change, and the check that says it is done. Leave out the steps. It can see the code, and your steps would be a guess.
+
+- Bad: "1. Create `FilterPanel.tsx`. 2. Add `useState`."
+- Good: "The filter opens beside the list from 900 px, because people compare rows while they filter. Below that, a sheet. Done: the list keeps its scroll position in both."
 
 ## Take one interface apart
 
