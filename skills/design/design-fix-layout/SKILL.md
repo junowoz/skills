@@ -162,7 +162,9 @@ node scripts/run-audit.js ./mock.html --root main
 
 It needs Playwright; if `require` fails, run it with `NODE_PATH=<project>/node_modules`.
 Pages behind a login: use the in-browser method below on the signed-in tab, or pass
-`--cookie name=value`.
+`--cookie name=value`. Repeat it when the app needs more than one. The cookie counts for the whole site.
+When the app still sends the browser to its login, the script stops with an error: a clean
+login page says nothing about the screen behind it.
 
 In a browser you already control: `scripts/audit.js` defines
 `window.gridAudit(rootSelector?, options?)`. Inject the file (devtools, the in-app
@@ -176,7 +178,7 @@ gridAudit("main")            // blocks, edges, gaps: rule 3, 4, 5
 gridAudit()                  // whole document
 ```
 
-It returns `{ viewport, overflowX, rows, blocks, edges, issues }`. `issues` is the
+It returns `{ viewport, overflowX, rows, blocks, edges, skipped, issues }`. `issues` is the
 list to fix; each entry names the rule, the elements and the numbers. Tolerances are
 1 px for heights and tops, 2 px for edges, and 25 % for empty row space; pass
 `{ tolerance, gapRatio }` to change them.
@@ -188,7 +190,9 @@ that have a box (fill, border, shadow, icon-only) or are block/flex controls at 
 are measured as one control; mark any other group that shares one outer height with
 `data-composite`, or pass `{ composite: "<selector>" }`. Overlays (anything inside a
 `position: fixed` ancestor, dialogs, menus, popovers, toasts, dev tool bars) are not
-layout and are skipped; to audit a dialog, pass its selector as the root.
+layout and are skipped; to audit a dialog, pass its selector as the root. `skipped` counts the
+controls left out. A fixed box that holds the whole app (it has the `main` element, or it fills
+the window with nothing behind it) is the page itself, so it is measured.
 
 A dialog or sheet is an overlay, so audit it with its own root:
 `gridAudit('[role=dialog]')`.

@@ -64,9 +64,29 @@ const isEmptyButton = (source, from) => {
   return !/[\p{L}\p{N}{]/u.test(inner.replace(/<svg[\s\S]*?<\/svg>/gi, "").replace(/<[^>]*>/g, ""));
 };
 
+// A press that only keeps the event from the row around it does nothing a keyboard needs.
+const stopsOnly = (attrs) => /onClick=\{\(?\s*(\w+)\s*\)?\s*=>\s*\1\.stopPropagation\(\)\s*\}/.test(attrs);
+// Attributes that a spread brings, or that already make the element work by keyboard.
+const keyboardReady = (attrs) => attrs.includes("{...") || (has(attrs, "tabindex") && /onkeydown|onkeyup|@keydown|on:keydown/i.test(attrs));
+
+// A clickable row is a shortcut when a cell in it holds the real control. A component or a
+// render call in a cell may hold one, which this file cannot show: that is a warning.
+function row(t, source) {
+  if (t.name !== "tr") return "none";
+  const close = source.indexOf("</tr", t.end);
+  const inner = close < 0 ? "" : source.slice(t.end, close);
+  if (/<(a|button|input|select|textarea|Link)\b|<\w*(Button|Link)\b/.test(inner)) return "control";
+  return /<[A-Z]|\{\s*\w+\(/.test(inner) ? "unknown" : "none";
+}
+const clickable = (t) => /^(div|span|li|p|td|tr|i|img|svg|section|article)$/.test(t.name) && CLICK.test(t.attrs)
+  && !has(t.attrs, "role") && !stopsOnly(t.attrs) && !keyboardReady(t.attrs);
+const hidden = (attrs) => /aria-hidden(=["'{]*true|\s|$)/.test(attrs);
+
 const TAG_RULES = [
-  ["error", "click-on-div", (t) => /^(div|span|li|p|td|tr|i|img|svg|section|article)$/.test(t.name) && CLICK.test(t.attrs) && !has(t.attrs, "role"),
+  ["error", "click-on-div", (t, source) => clickable(t) && !hidden(t.attrs) && row(t, source) === "none",
     "Not reachable by keyboard. Use <button>, or <a href> if it navigates (2.1.1)."],
+  ["warn", "mouse-only-shortcut", (t, source) => clickable(t) && (hidden(t.attrs) ? row(t, source) !== "control" : row(t, source) === "unknown"),
+    "Only the pointer reaches this press. Check that a link or a button does the same (2.1.1)."],
   ["warn", "role-without-keys", (t) => /^(div|span|li)$/.test(t.name) && /role=["'](button|link|tab|menuitem)["']/.test(t.attrs) && !/key(down|up)/i.test(t.attrs),
     "The role promises keys that are not here. Use the native element (2.1.1)."],
   ["error", "positive-tabindex", (t) => /tabindex=(["']|\{)\s*["']?[1-9]/i.test(t.attrs),
@@ -96,7 +116,11 @@ for (const file of files(target)) {
   const ext = extname(file);
   if (!MARKUP.has(ext) && !STYLE.has(ext)) continue;
   checked++;
-  const source = readFileSync(file, "utf8").replace(/<!--[\s\S]*?-->|\{?\/\*[\s\S]*?\*\/\}?/g, (c) => c.replace(/[^\n]/g, " "));
+  // Comments are blanked, not removed, so the line numbers stay. A tag named in one is not a tag.
+  const blank = (c) => c.replace(/[^\n]/g, " ");
+  const source = readFileSync(file, "utf8")
+    .replace(/<!--[\s\S]*?-->|\{?\/\*[\s\S]*?\*\/\}?/g, blank)
+    .replace(/^[ \t]*\/\/.*$/gm, blank);
   const lineOf = (index) => source.slice(0, index).split("\n").length;
   const add = (level, rule, index, message) => findings.push({ level, rule, file, line: lineOf(index), message });
 

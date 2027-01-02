@@ -52,6 +52,22 @@ test("access: is quiet on named controls, comments and a thin outline", () => {
   assert.match(out, /0 error\(s\), 0 warning/);
 });
 
+test("access: a row or a press that a keyboard can already do is not an error", () => {
+  const { status, out } = check("access", "a.tsx", [
+    "// An <img> in a comment is not an image",
+    '<tr onClick={open}><td><a href="/x">Name</a></td></tr>;',
+    "<tr tabIndex={0} onClick={open} onKeyDown={key}><td>Name</td></tr>;",
+    "<span {...toggle} onClick={open}>More</span>;",
+    "<td onClick={(e) => e.stopPropagation()}>x</td>;",
+  ].join("\n"));
+  assert.equal(status, 0, out);
+  assert.match(out, /0 error\(s\), 0 warning/);
+});
+test("access: warns when it cannot see the control, and still refuses a row with none", () => {
+  assert.match(check("access", "a.tsx", "<tr onClick={open}><td><NameCell row={r} /></td></tr>").out, /mouse-only-shortcut/);
+  assert.match(check("access", "a.tsx", "<tr onClick={open}><td>Name</td></tr>").out, /click-on-div/);
+});
+
 test("copy: reads a sentence that holds a value, and attributes in braces", () => {
   const { out } = check("copy", "a.tsx", '<p>Something went wrong {code}</p>;\n<b title={"Are you sure?"}>x</b>;\n<p>{name} was successfully saved</p>');
   for (const rule of ["vague-error", "are-you-sure", "successfully"]) assert.match(out, new RegExp(rule));

@@ -21,6 +21,29 @@ Most reports of "it feels like a website" come from ten small things. Each has a
 - Do not detect a phone by its name or its width. Ask what it can do: hover, precision, safe areas. A tablet with a mouse has both.
 - Bad: `user-select: none` on `body`. People can no longer copy an order number.
 
+## The keyboard and the send button
+
+On a short form, the field and the button that sends it should both stay above the keyboard, also after an error appears below the field. When the field takes focus and when the error shows, wait until `window.visualViewport` stops changing, then scroll so that both fit. Otherwise people close the keyboard to find the button.
+
+A press on the button takes focus from the field, so the keyboard closes. If the form then finds a mistake and focuses the field again, the keyboard closes and opens in front of the person. For a touch press only, keep the focus where it is:
+
+```js
+let touch = false;
+button.addEventListener("pointerdown", (event) => (touch = event.pointerType === "touch"));
+button.addEventListener("mousedown", (event) => {
+  if (touch && form.contains(document.activeElement)) event.preventDefault(); // click still fires
+});
+```
+
+- Bad: preventing `pointerdown` or `touchstart`. The press may not arrive at all.
+- Good: the code above, then a wrong value sent twice on a real phone. The keyboard stays open.
+
+When the form succeeds and stays on screen, call `blur()` on the field to put the keyboard away.
+
 ## What emulation does not show
 
 Sticky hover, the browser bar, the keyboard, the bounce, the safe areas and how it feels. Open the page on a real phone through the local network. Use one that is some years old, in one hand, with the keyboard open, and once in landscape. If you had no phone, write "not checked on a phone" next to each of these.
+
+## Sources
+
+Emil Kowalski's public skill on native feel on phones showed the keyboard closing on a send press. The text and code here are ours.

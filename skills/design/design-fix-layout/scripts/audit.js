@@ -6,7 +6,7 @@
  *   gridAudit("main")     // blocks and edges
  *   gridAudit()           // whole document
  *
- * Returns { viewport, overflowX, rows, blocks, edges, issues }.
+ * Returns { viewport, overflowX, rows, blocks, edges, skipped, issues }. `skipped` counts the controls in overlays.
  * Every issue names the rule from SKILL.md, the elements and the numbers.
  */
 (function () {
@@ -32,9 +32,27 @@
   const inOverlay = (el, root) => {
     if (el.closest(OVERLAY_SELECTOR) && !root.closest?.(OVERLAY_SELECTOR)) return true;
     for (let p = el; p && p !== root; p = p.parentElement) {
-      if (getComputedStyle(p).position === "fixed") return true;
+      if (getComputedStyle(p).position === "fixed" && !isShell(p)) return true;
     }
     return false;
+  };
+  // Many apps hold the whole page in one fixed box, so that only its inside scrolls. That box is the page and not
+  // something over it: it holds the main content, or it fills the window with nothing behind it.
+  const MAIN_SELECTOR = "main,[role=main]";
+  let shells = new Map();
+  const isShell = (el) => {
+    if (!shells.has(el)) shells.set(el, findShell(el));
+    return shells.get(el);
+  };
+  const findShell = (el) => {
+    if (el.matches(MAIN_SELECTOR) || el.querySelector(MAIN_SELECTOR)) return true;
+    const r = el.getBoundingClientRect();
+    if (r.width < innerWidth * 0.9 || r.height < innerHeight * 0.9) return false;
+    return ![...document.body.querySelectorAll(`${CONTROL_SELECTOR},h1,h2,h3,p,img`)].some((other) => {
+      if (el.contains(other) || !visible(other) || other.closest(OVERLAY_SELECTOR)) return false;
+      for (let p = other; p; p = p.parentElement) if (getComputedStyle(p).position === "fixed") return false;
+      return true;
+    });
   };
 
   const round = (n) => Math.round(n);
@@ -280,6 +298,32 @@
     }
   }
 
+  // A choice or a tab whose words do not fit says nothing: "This ..." can be this month or this year.
+  // Long names are often cut on purpose, so only native selects and short labels of controls count.
+  function auditCutLabels(root, issues) {
+    const ruler = document.createElement("canvas").getContext("2d");
+    for (const el of root.querySelectorAll("select,button,[role=tab],[role=radio]")) {
+      if (!visible(el) || inOverlay(el, root)) continue;
+      let text = el.textContent.trim().replace(/\s+/g, " ");
+      let cut = false;
+      if (el.tagName === "SELECT") {
+        if (el.multiple || el.size > 1) continue;
+        const s = getComputedStyle(el);
+        text = (el.selectedOptions[0]?.textContent ?? "").trim();
+        ruler.font = `${s.fontStyle} ${s.fontWeight} ${s.fontSize} ${s.fontFamily}`;
+        ruler.letterSpacing = s.letterSpacing === "normal" ? "0px" : s.letterSpacing;
+        const room = el.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight);
+        cut = ruler.measureText(text).width > room + 1;
+      } else if (text.length <= 24) {
+        cut = [el, ...el.querySelectorAll("*")].some(
+          (n) => getComputedStyle(n).textOverflow === "ellipsis" && n.scrollWidth > n.clientWidth + 1,
+        );
+      }
+      if (cut && text)
+        issues.push({ rule: "5 Nothing touches or leaks (cut label)", elements: label(el).slice(0, 28), measured: `"${text.slice(0, 24)}" does not fit in ${Math.round(el.getBoundingClientRect().width)}px` });
+    }
+  }
+
   function auditEdges(root, tolerance, issues) {
     const rootBox = root === document.documentElement ? null : box(root);
     const vw = document.documentElement.clientWidth;
@@ -312,7 +356,9 @@
     const gapRatio = options.gapRatio ?? 0.25;
     const root = rootSelector ? document.querySelector(rootSelector) : document.documentElement;
     if (!root) return { error: `no element for ${rootSelector}` };
+    shells = new Map();
     const issues = [];
+    const skipped = [...root.querySelectorAll(CONTROL_SELECTOR)].filter((el) => visible(el) && inOverlay(el, root)).length;
     const overflowX = document.documentElement.scrollWidth > document.documentElement.clientWidth;
     if (overflowX)
       issues.push({
@@ -323,6 +369,7 @@
     const rows = auditRows(root, tolerance, issues);
     const blocks = auditBlocks(root, tolerance, gapRatio, issues);
     auditWrappedPairs(root, issues);
+    auditCutLabels(root, issues);
     const edges = auditEdges(root, 2, issues);
     return {
       viewport: { width: innerWidth, height: innerHeight },
@@ -330,6 +377,7 @@
       rows: rows.map((r) => ({ top: r.top, items: r.items.map((i) => `${i.label} ${i.height}@${i.top}`) })),
       blocks: blocks.map((b) => ({ container: b.container, panels: b.panels.map((p) => `${p.label} ${p.top}–${p.bottom}`) })),
       edges,
+      skipped,
       issues,
     };
   };
