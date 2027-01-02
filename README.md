@@ -9,9 +9,9 @@ Few skills, each with one job. Each rule says why, and most show a bad and a goo
 **Latest**
 
 <!-- latest:start, written by scripts/build.mjs -->
+- 2027-01-02: [The page you asked for, not its login](CHANGELOG.md#2027-01-02-the-page-you-asked-for-not-its-login)
 - 2027-01-01: [Content that jumps, research that decides](CHANGELOG.md#2027-01-01-content-that-jumps-research-that-decides)
 - 2026-12-27: [Checkers that no longer pass without checking](CHANGELOG.md#2026-12-27-checkers-that-no-longer-pass-without-checking)
-- 2026-12-27: [Each skill tried with and without](CHANGELOG.md#2026-12-27-each-skill-tried-with-and-without)
 <!-- latest:end -->
 
 [Everything that changed](CHANGELOG.md)
@@ -61,12 +61,12 @@ Names follow `area-verb-object`, so the name alone says what it does.
 | Skill | What it does | Changed |
 |---|---|---|
 | [`design-build-data-view`](skills/design/design-build-data-view/SKILL.md) | Tables, long lists, charts, bulk actions, canvases | [2026-12-27](CHANGELOG.md#2026-12-27-each-skill-tried-with-and-without) |
-| [`design-fix-layout`](skills/design/design-fix-layout/SKILL.md) | Finds and fixes alignment, spacing, overflow and content that jumps, with measurements | [2027-01-01](CHANGELOG.md#2027-01-01-content-that-jumps-research-that-decides) |
-| [`design-make-accessible`](skills/design/design-make-accessible/SKILL.md) | Keyboard, focus, screen reader, forms, zoom, against WCAG 2.2 AA | [2026-12-27](CHANGELOG.md#2026-12-27-checkers-that-no-longer-pass-without-checking) |
+| [`design-fix-layout`](skills/design/design-fix-layout/SKILL.md) | Finds and fixes alignment, spacing, overflow and content that jumps, with measurements | [2027-01-02](CHANGELOG.md#2027-01-02-the-page-you-asked-for-not-its-login) |
+| [`design-make-accessible`](skills/design/design-make-accessible/SKILL.md) | Keyboard, focus, screen reader, forms, zoom, against WCAG 2.2 AA | [2027-01-02](CHANGELOG.md#2027-01-02-the-page-you-asked-for-not-its-login) |
 | [`design-polish-screen`](skills/design/design-polish-screen/SKILL.md) | Final pass on a finished screen, removing what looks generic | [2027-01-01](CHANGELOG.md#2027-01-01-content-that-jumps-research-that-decides) |
 | [`design-set-direction`](skills/design/design-set-direction/SKILL.md) | Decides what a new screen is for, what comes first, and what to learn from others | [2027-01-01](CHANGELOG.md#2027-01-01-content-that-jumps-research-that-decides) |
 | [`design-set-type-and-color`](skills/design/design-set-type-and-color/SKILL.md) | Type scale, color roles, dark mode, measured contrast | [2027-01-01](CHANGELOG.md#2027-01-01-content-that-jumps-research-that-decides) |
-| [`design-test-screen`](skills/design/design-test-screen/SKILL.md) | Tries to break a screen with real use: long data, sizes, states | [2026-12-27](CHANGELOG.md#2026-12-27-each-skill-tried-with-and-without) |
+| [`design-test-screen`](skills/design/design-test-screen/SKILL.md) | Tries to break a screen with real use: long data, sizes, states | [2027-01-02](CHANGELOG.md#2027-01-02-the-page-you-asked-for-not-its-login) |
 
 ### Motion
 

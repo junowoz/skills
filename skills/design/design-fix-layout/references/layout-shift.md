@@ -14,6 +14,11 @@ It loads the page at 390 and 1280 px with an empty cache, a slow connection and 
 
 Then use the page with `--click`: change a filter, save, open what loads late. Most tools stop at the load, and half of the jumps come later. What the script cannot do, try by hand: send a form with errors, wait for a notice, scroll up to older messages.
 
+For a whole app, write the list of screens first, with the ones behind a login, and the few flows people repeat: send a form with a mistake, open a dialog, change a filter. Mark a screen you could not reach as not tried. Then group what moved by what pushed it: one late block in a shared frame shows up on every screen and takes one fix.
+
+- Bad: "I ran the home page. No jumps."
+- Good: "12 screens, 3 not tried (no test account). 9 jumps, 2 causes: the late menu group and the banner."
+
 ## 2. Find who pushed
 
 The list names what **was moved**. The cause is usually above it or around it, and arrived at that moment.
@@ -35,6 +40,11 @@ The list names what **was moved**. The cause is usually above it or around it, a
 | Bold on the active tab | Reserve the bold width, or mark it another way |
 | Scrollbar | `scrollbar-gutter: stable` |
 | Older messages on top | Hold the scroll position |
+| Theme, sidebar state or signed-in header known only in the browser | Read it before the first paint (a cookie on the server, or a small inline script) |
+| Page slides sideways when a dialog locks the scroll | `scrollbar-gutter: stable` on the element that scrolls |
+| Full height on a phone, as the browser bar comes and goes | `svh` for a first screen, not `vh` |
+| Embed, advert, chat button from another company | A box of fixed size around it, or lay it over the page |
+| A new filter or page of results | Keep the old rows, dimmed, until the new ones are here. A skeleton is for the first time only |
 
 - **Something that may not come** (a notice, an advert): lay it over the page, or put it below what people are reading. An empty reserved box is a hole.
 - **The real size differs each time**: reserve the most common size, and let only what is below the screen move.
@@ -52,7 +62,14 @@ A fallback font with the same width, so that lines break in the same place. Meas
 body { font-family: "Body", "Body fallback", sans-serif; }
 ```
 
-## 4. Prove it
+## 4. What the numbers do not see
+
+The browser does not count movement made with `transform`, movement inside an embedded page, text that changes in place in a box of the same size, or anything within half a second of a press. Watch the recording too.
+
+- Bad: "Score 0, so the card is still." It slid with `transform` after the data came.
+- Good: "Score 0. In the video the card still slides once, 900 ms after load."
+
+## 5. Prove it
 
 Run the same command again with `--video after`. Report:
 
@@ -61,3 +78,7 @@ Run the same command again with `--video after`. Report:
 | 390 | 1.2 s | title and list | banner | 80 px down | 0 |
 
 A score under 0.1 is what search engines call good. It is not the goal: a small score can still be the button under someone's thumb. Say what you could not try, such as a real phone or a page behind a login.
+
+## Sources
+
+Emil Kowalski's public skill on layout shift showed the value of covering every screen and flow, and of naming what the measure misses. The text and the choices here are ours.

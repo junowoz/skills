@@ -4,15 +4,17 @@
  * Loads the page with an empty cache, a slow connection and a slow CPU, at each width.
  *
  *   node find-shifts.js <url-or-file> [--widths 390,1280] [--net fast-3g|slow-3g|none] [--cpu 4]
- *                       [--click "css"]... [--settle 2000] [--cookie name=value] [--video folder] [--json]
+ *                       [--click "css"]... [--settle 2000] [--cookie name=value]... [--state file.json] [--video folder] [--json]
  *
  * --click presses each element in order after the page has settled, and lists what moves later
  * than the press can explain. Point it at demo data: the press is real.
+ * --cookie can be repeated. A page that sends the browser to its login is an error, not a result.
  * --video saves one recording for each width, for a before and an after.
  * Needs Playwright, like run-audit.js: NODE_PATH=$PWD/node_modules node .../find-shifts.js <url>
  * Exit code: 0 nothing moved, 1 something moved, 2 usage or load error.
  */
 const path = require("path");
+const { addCookies, checkLanding } = require("./sign-in.js");
 
 const NETWORKS = {
   "fast-3g": { latency: 562, downloadThroughput: (1.6e6 / 8) * 0.9, uploadThroughput: (750e3 / 8) * 0.9 },
@@ -35,7 +37,7 @@ function loadChromium() {
 }
 
 const args = process.argv.slice(2);
-if (!args[0] || args[0].startsWith("--")) fail('usage: find-shifts.js <url-or-file> [--widths 390,1280] [--net fast-3g|slow-3g|none] [--cpu 4] [--click "css"] [--settle ms] [--cookie name=value] [--video folder] [--json]');
+if (!args[0] || args[0].startsWith("--")) fail('usage: find-shifts.js <url-or-file> [--widths 390,1280] [--net fast-3g|slow-3g|none] [--cpu 4] [--click "css"] [--settle ms] [--cookie name=value]... [--state file.json] [--video folder] [--json]');
 const all = (name) => args.flatMap((arg, i) => (arg === `--${name}` ? [args[i + 1]] : []));
 const opt = (name, fallback) => all(name)[0] ?? fallback;
 const url = /^https?:|^file:/.test(args[0]) ? args[0] : `file://${path.resolve(args[0])}`;
@@ -43,7 +45,8 @@ const widths = opt("widths", "390,1280").split(",").map(Number);
 const net = opt("net", "fast-3g");
 const cpu = Number(opt("cpu", "4"));
 const settle = Number(opt("settle", "2000"));
-const cookie = opt("cookie");
+const cookies = all("cookie");
+const state = opt("state"); // a saved Playwright session
 const video = opt("video");
 if (!(net in NETWORKS)) fail(`--net must be one of ${Object.keys(NETWORKS).join(", ")}`);
 if (widths.some((width) => !(width > 0))) fail("--widths must be numbers, such as 390,1280");
@@ -77,16 +80,15 @@ function watch() {
   }).observe({ type: "layout-shift", buffered: true });
 }
 
+const notes = new Set();
 async function measure(browser, width) {
   const context = await browser.newContext({
+    ...(state && { storageState: state }),
     viewport: { width, height: width < 768 ? 844 : 900 },
     ...(video && { recordVideo: { dir: path.join(video, String(width)) } }),
   });
   try {
-    if (cookie) {
-      const [name, ...rest] = cookie.split("=");
-      await context.addCookies([{ name, value: rest.join("="), url }]);
-    }
+    await addCookies(context, cookies, url);
     const page = await context.newPage();
     await page.addInitScript(watch);
     const client = await context.newCDPSession(page);
@@ -99,6 +101,9 @@ async function measure(browser, width) {
     if (response && response.status() >= 400) throw new Error(`${url} answered ${response.status()}`);
     await page.waitForLoadState("networkidle", { timeout: 30000 }).catch(() => {});
     await page.waitForTimeout(settle);
+    const { error, note } = await checkLanding(page, url, cookies.length > 0 || Boolean(state));
+    if (error) throw new Error(error);
+    if (note) notes.add(note);
     const take = (when) => page.evaluate((w) => window.__shifts.splice(0).map((s) => ({ when: w, ...s })), when);
     const shifts = await take("load");
     for (const selector of all("click")) {
@@ -127,6 +132,7 @@ const change = ({ x, y, width, height }) =>
     fail(error.message);
   }
   await browser.close();
+  for (const note of notes) console.error(note);
   if (args.includes("--json")) console.log(JSON.stringify(results, null, 2));
   else
     for (const { width, shifts } of results) {
