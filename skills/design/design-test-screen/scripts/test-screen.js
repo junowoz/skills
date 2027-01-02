@@ -4,7 +4,7 @@
  * device, a throttled 3G connection) and keep the evidence.
  *
  *   node test-screen.js scan <url> [<url> ...] [--out dir] [--widths 320,375,...]
- *                      [--net 3g|slow-3g|none] [--cpu 4] [--cookie name=value]
+ *                      [--net 3g|slow-3g|none] [--cpu 4] [--cookie name=value]...
  *                      [--wait 800] [--settle 45000] [--allow-status 500] [--sweep] [--json]
  *   node test-screen.js shot <url> --id 03 --name plans-overflow --phase before|after
  *                      [--width 375] [--height 812] [--touch] [--net 3g] [--full]
@@ -16,11 +16,15 @@
  * shot   one numbered screenshot of a fix, before or after. Same flags both times.
  * report builds summary.md and pairs.html from fixes.json and the pairs on disk.
  *
+ * --cookie can be repeated, and counts for the whole site. A page that sends the browser to its login
+ * is an error, not a result.
+ *
  * Needs Playwright (set NODE_PATH=<project>/node_modules if require fails).
  * Exit code: 0 clean, 1 issues found, 2 usage or load error.
  */
 const fs = require("fs");
 const path = require("path");
+const { addCookies, checkLanding } = require("./sign-in.js");
 
 const NETWORKS = {
   // Chrome DevTools presets. Throughput in bytes per second, latency in ms.
@@ -47,6 +51,7 @@ const opt = (name, fallback) => {
   const i = argv.indexOf(`--${name}`);
   return i === -1 ? fallback : argv[i + 1];
 };
+const cookies = argv.flatMap((arg, i) => (arg === "--cookie" ? [argv[i + 1]] : []));
 const VALUE_FLAGS = ["out", "widths", "net", "cpu", "cookie", "wait", "id", "name", "phase", "width", "height", "selector", "eval", "title", "settle", "allow-status"];
 const positional = argv.filter((a, i) => !a.startsWith("--") && !(i > 0 && VALUE_FLAGS.includes(argv[i - 1].slice(2))));
 const out = path.resolve(opt("out", "screen-test"));
@@ -58,7 +63,7 @@ const slug = (u) =>
     .replace(/^-|-$/g, "")
     .slice(0, 60) || "home";
 
-async function newContext(browser, { width, height, touch, cookie, url }) {
+async function newContext(browser, { width, height, touch, url }) {
   const context = await browser.newContext({
     viewport: { width, height: height || (width < 768 ? 812 : 900) },
     deviceScaleFactor: 1,
@@ -67,11 +72,22 @@ async function newContext(browser, { width, height, touch, cookie, url }) {
     userAgent: touch ? PHONE_UA : undefined,
     bypassCSP: true,
   });
-  if (cookie) {
-    const [name, ...rest] = cookie.split("=");
-    await context.addCookies([{ name, value: rest.join("="), url }]);
-  }
+  await addCookies(context, cookies, url).catch((error) => stop(error.message));
   return context;
+}
+
+function stop(message) {
+  console.error(message);
+  process.exit(2);
+}
+
+// Nobody asked for a test of the login: stop, and leave no pictures of it that pass for the app.
+const noted = new Set();
+async function checkPage(page, url) {
+  const { error, note } = await checkLanding(page, url, cookies.length > 0);
+  if (error) stop(error);
+  if (note && !noted.has(note)) console.error(note);
+  noted.add(note);
 }
 
 async function throttle(page, net, cpu) {
@@ -301,7 +317,6 @@ async function scan() {
   const net = opt("net", "3g");
   const cpu = Number(opt("cpu", "4"));
   const wait = Number(opt("wait", "800"));
-  const cookie = opt("cookie", null);
   const allowed = opt("allow-status", "").split(",").map(Number); // failures caused on purpose, to see the error state
   fs.mkdirSync(out, { recursive: true });
   const browser = await loadChromium().launch();
@@ -314,7 +329,7 @@ async function scan() {
 
     for (const width of widths) {
       const touch = width < 1024;
-      const context = await newContext(browser, { width, touch, cookie, url });
+      const context = await newContext(browser, { width, touch, url });
       const page = await context.newPage();
       const errors = [];
       const failed = [];
@@ -330,6 +345,7 @@ async function scan() {
       try {
         await page.goto(url, { waitUntil: "domcontentloaded", timeout: 45000 });
         await settle(page, wait);
+        await checkPage(page, url);
         const m = await page.evaluate(measure, { touch, width });
         for (const e of [...new Set(errors)].slice(0, 5)) m.issues.push({ check: "console-error", what: e, expected: "none", measured: "" });
         for (const f of [...new Set(failed)].slice(0, 5)) m.issues.push({ check: "request-failed", what: f, expected: "2xx/3xx", measured: "" });
@@ -351,7 +367,7 @@ async function scan() {
 
     if (flag("sweep")) {
       // Between the named widths: resize without reloading and look only for horizontal overflow.
-      const context = await newContext(browser, { width: 320, cookie, url });
+      const context = await newContext(browser, { width: 320, url });
       const page = await context.newPage();
       await page.goto(url, { waitUntil: "domcontentloaded", timeout: 45000 }).catch(() => {});
       await settle(page, wait);
@@ -365,7 +381,7 @@ async function scan() {
     }
 
     if (net !== "none") {
-      const context = await newContext(browser, { width: 375, touch: true, cookie, url });
+      const context = await newContext(browser, { width: 375, touch: true, url });
       const page = await context.newPage();
       await page.addInitScript(VITALS_INIT);
       await throttle(page, net, cpu);
@@ -460,11 +476,12 @@ async function shot() {
   const dir = path.join(out, "fixes");
   fs.mkdirSync(dir, { recursive: true });
   const browser = await loadChromium().launch();
-  const context = await newContext(browser, { width, height: Number(opt("height", "0")) || undefined, touch, cookie: opt("cookie", null), url });
+  const context = await newContext(browser, { width, height: Number(opt("height", "0")) || undefined, touch, url });
   const page = await context.newPage();
   if (net !== "none") await throttle(page, net, Number(opt("cpu", "4")));
   await page.goto(url, { waitUntil: "domcontentloaded", timeout: 120000 });
   await settle(page, Number(opt("wait", "800")));
+  await checkPage(page, url);
   const script = opt("eval", null);
   if (script) {
     await page.evaluate(script);

@@ -157,7 +157,8 @@ Useful `shot` flags: `--selector css` frames one element (best for small defects
 a full page at 1920 px hides a 4 px problem), `--full` captures the whole page,
 `--net 3g` captures under throttling, `--eval "js"` runs code before the capture
 (open a menu, scroll, fill a field) and `--height` sets the viewport height.
-`--cookie name=value` signs in, or picks a state when a stub server reads it (`references/worst-case-data.md`).
+`--cookie name=value` signs in, or picks a state when a stub server reads it (`references/worst-case-data.md`). Repeat it for more than one.
+When the app sends the browser to its login, `scan` and `shot` stop with an error, so a login page never passes for the screen you asked for.
 `--settle 3000` limits the wait for the network: use it when you hold a request open on purpose.
 In `scan`, `--allow-status 500` accepts the failure you caused to see the error state. Playwright missing: `NODE_PATH=<project>/node_modules`.
 States that need several steps: write a short Playwright script that reuses the

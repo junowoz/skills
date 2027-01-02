@@ -9,6 +9,16 @@ npx skills update                          # skills that you installed one by on
 claude plugin marketplace update junowoz   # the Claude Code plugins
 ```
 
+## 2027-01-02: The page you asked for, not its login
+
+Skills: `design-fix-layout`, `design-test-screen`
+
+- `--cookie` now signs in the whole site. The cookie was sent only to addresses in the folder of the page, so an app that asks `/api/session` who you are got no cookie and showed its login, and the scripts measured that. You can also repeat `--cookie`, for an app that needs more than one.
+- A page that sends the browser to its login is now an error. Before, a tidy login page came back as clean, and looked like an answer about the screen behind it. When the browser ends at any other address, the script says which one it measured.
+- The layout audit reads apps that hold the whole page in one fixed box. It took that box for an overlay and skipped everything in it, unless you passed `--root main`. Bars, dialogs and toasts are still left out, and the audit now says how many controls it did not measure.
+
+**After you update**: run the audit again on apps that came back clean without `--root`, and on pages behind a login. Some of those results were about nothing.
+
 ## 2027-01-01: Content that jumps, research that decides
 
 Skills: `design-fix-layout`, `design-set-direction`, `design-polish-screen`, `design-set-type-and-color`, `motion-animate-ui`, `agents-write-instructions`, `video-animate-explainer`
